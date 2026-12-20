@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Abhay Thakur — India & Nepal Atlas</title>
   <meta name="description" content="Interactive 3D India travel atlas by Abhay Thakur. Click any state to fly in and explore its photo journal." />
   <meta name="theme-color" content="#080b10" />
@@ -1096,8 +1096,8 @@
     body.is-locked { overflow: hidden; }
     body.is-locked .atlas-viewport,
     body.is-locked .top-bar,
-    body.is-locked .dock,
-    body.is-locked .drawer,
+    body.is-locked .bottom-dock,
+    body.is-locked .index-drawer,
     body.is-locked .arrival-overlay {
       filter: blur(16px) saturate(0.8);
       transform: scale(0.985);
@@ -1124,7 +1124,10 @@
       -webkit-backdrop-filter: blur(26px);
       opacity: 1;
       visibility: visible;
-      overflow: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    
       transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
                   visibility 0.65s ease;
@@ -1364,11 +1367,14 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      max-width: 264px;
+      max-width: 236px;
+      justify-items: center;
       margin: 0 auto;
     }
     .pin-key {
-      height: 58px;
+      width: 60px;
+      height: 60px;
+      aspect-ratio: 1 / 1;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.06);
@@ -1410,6 +1416,167 @@
       transition: color 0.18s ease;
     }
     .lock-back:hover { color: #5eead4; }
+
+    /* RESPONSIVE: ADAPTIVE DESKTOP, TABLET, MOBILE & SHORT SCREENS */
+    html, body { height: 100dvh; }
+    .bottom-dock, .slide-thumbs { scrollbar-width: none; -ms-overflow-style: none; }
+    .bottom-dock::-webkit-scrollbar, .slide-thumbs::-webkit-scrollbar { display: none; }
+
+    /* Portrait viewports (phones/tablets): fit entire India + Nepal map inside screen width */
+    @media (max-aspect-ratio: 600 / 660) {
+      .map-camera {
+        width: 100%;
+        height: auto;
+        max-height: 100%;
+      }
+    }
+
+    /* Safe-area spacing for notched phones */
+    .top-bar {
+      top: max(18px, env(safe-area-inset-top));
+      left: max(22px, env(safe-area-inset-left));
+      right: max(22px, env(safe-area-inset-right));
+    }
+    .bottom-dock {
+      bottom: max(20px, env(safe-area-inset-bottom));
+    }
+    .index-drawer {
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .arrival-nav {
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+
+    /* Mobile layout (<= 640px) */
+    @media (max-width: 640px) {
+      .map-perspective { padding: 72px 10px 96px; }
+      .map-camera { width: 100%; height: auto; max-height: 100%; }
+
+      .top-bar {
+        top: max(10px, env(safe-area-inset-top));
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+        gap: 8px;
+      }
+      .brand-chip { padding: 7px 12px; gap: 8px; }
+      .brand-name { font-size: 0.92rem; }
+      .top-actions { gap: 4px; padding: 5px 6px; }
+      .icon-btn { height: 32px; padding: 0 9px; font-size: 0.64rem; gap: 5px; }
+
+      .bottom-dock {
+        bottom: max(12px, env(safe-area-inset-bottom));
+        max-width: calc(100vw - 16px);
+        padding: 5px 6px;
+        gap: 2px;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 22px;
+      }
+      .dock-btn {
+        height: 30px;
+        padding: 0 9px;
+        font-size: 0.6rem;
+        letter-spacing: 0.05em;
+      }
+      .dock-btn.icon-only { width: 28px; padding: 0; font-size: 0.88rem; }
+      .dock-div { height: 14px; margin: 0 2px; }
+
+      .index-drawer {
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: calc(100vw - 20px);
+        border-radius: 20px;
+      }
+
+      .arrival-nav {
+        padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+        gap: 8px;
+      }
+      .back-btn {
+        padding: 8px 12px;
+        font-size: 0.62rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .arrival-nav-right { gap: 6px; min-width: 0; }
+      .view-pills button {
+        padding: 6px 10px;
+        font-size: 0.6rem;
+      }
+
+      .arrival-content {
+        width: calc(100% - 24px);
+        padding: 18px 0 max(36px, env(safe-area-inset-bottom));
+      }
+      .arrival-title { font-size: clamp(1.9rem, 8.5vw, 2.6rem); }
+
+      /* Mobile slideshow: uncropped stage + compact caption with photo padded above */
+      .slide-stage {
+        aspect-ratio: 4 / 4;
+        min-height: 280px;
+        max-height: 58dvh;
+      }
+      .slide-stage img {
+        padding-bottom: 52px;
+        box-sizing: border-box;
+      }
+      .slide-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 1.25rem;
+      }
+      .slide-arrow.prev { left: 10px; }
+      .slide-arrow.next { right: 10px; }
+      .slide-caption {
+        padding: 16px 12px 10px;
+        gap: 8px;
+        background: linear-gradient(to top, rgba(5, 8, 14, 0.92), rgba(5, 8, 14, 0.45) 65%, transparent);
+      }
+      .slide-caption small { font-size: 0.56rem; }
+      .slide-caption p { font-size: 0.78rem; line-height: 1.3; }
+      .slide-count { font-size: 0.62rem; padding: 3px 7px; }
+      .slide-thumbs { padding: 10px 12px; gap: 6px; }
+      .thumb-btn { width: 68px; height: 48px; border-radius: 8px; }
+
+      /* Mobile lock card */
+      .lock-card {
+        max-width: 340px;
+        padding: 26px 20px 22px;
+        border-radius: 24px;
+        margin: auto;
+      }
+      .lock-icon-wrap { width: 60px; height: 60px; margin-bottom: 14px; }
+      .lock-title { font-size: 1.48rem; }
+      .lock-sub { margin-bottom: 18px; }
+      .slide-track { height: 54px; }
+      .slide-thumb { width: 44px; height: 44px; top: 4px; left: 4px; }
+      .pin-dots { gap: 14px; margin-bottom: 18px; }
+      .pin-pad { gap: 10px; max-width: 214px; }
+      .pin-key { width: 56px; height: 56px; font-size: 1.15rem; }
+    }
+
+    /* Very narrow phones (<= 380px) */
+    @media (max-width: 380px) {
+      .icon-btn span { display: none; }
+      .back-btn { padding: 7px 9px; font-size: 0.58rem; }
+      .view-pills button { padding: 6px 8px; font-size: 0.56rem; }
+      .dock-btn { padding: 0 7px; font-size: 0.57rem; }
+    }
+
+    /* Short or landscape mobile screens */
+    @media (max-height: 660px) {
+      .lock-card { padding: 18px 20px 16px; border-radius: 22px; }
+      .lock-icon-wrap { width: 50px; height: 50px; margin-bottom: 10px; }
+      .lock-title { font-size: 1.3rem; margin-bottom: 2px; }
+      .lock-sub { font-size: 0.78rem; margin-bottom: 12px; }
+      .pin-dots { gap: 12px; margin-bottom: 12px; }
+      .pin-pad { gap: 8px; max-width: 196px; }
+      .pin-key { width: 48px; height: 48px; font-size: 1.05rem; }
+      .lock-back { margin-top: 10px; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .route-arc, .pin-ring, .sonar-wave, .lock-orb, .lock-icon-wrap::before, .slide-label { animation: none !important; }
