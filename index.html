@@ -882,9 +882,17 @@
       width: 100%;
       aspect-ratio: 4 / 3;
       overflow: hidden;
-      background: #080b10;
+      background: radial-gradient(circle at center, #111926 0%, #070a0f 100%);
     }
-    .wall-media img, .wall-media .art-canvas {
+    .wall-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      transition: transform 0.55s var(--ease-cinematic);
+    }
+    .wall-media .art-canvas {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -892,7 +900,7 @@
       transition: transform 0.55s var(--ease-cinematic);
     }
     .wall-card:hover .wall-media img,
-    .wall-card:hover .wall-media .art-canvas { transform: scale(1.05); }
+    .wall-card:hover .wall-media .art-canvas { transform: scale(1.03); }
     .wall-index {
       position: absolute;
       top: 12px;
@@ -930,13 +938,20 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 52vh;
+      max-height: 68vh;
       min-height: 260px;
-      background: #06090e;
+      background: radial-gradient(circle at center, #0e1622 0%, #05080c 100%);
       overflow: hidden;
     }
-    @media (max-width: 640px) { .slide-stage { aspect-ratio: 4 / 3; } }
-    .slide-stage img, .slide-stage .art-canvas {
+    @media (max-width: 640px) { .slide-stage { aspect-ratio: 4 / 3; max-height: 60vh; } }
+    .slide-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+    .slide-stage .art-canvas {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -1013,7 +1028,8 @@
       transition: opacity 0.18s ease, border-color 0.18s ease;
     }
     .thumb-btn.active { opacity: 1; border-color: var(--home); }
-    .thumb-btn img, .thumb-btn .art-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: #070a0f; display: block; }
+    .thumb-btn .art-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     /* Story Note Footer */
     .arrival-story-card {
@@ -1076,13 +1092,390 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* ANIMATED SLIDE-TO-UNLOCK + 4-DIGIT PIN LOCK SCREEN */
+    body.is-locked { overflow: hidden; }
+    body.is-locked .atlas-viewport,
+    body.is-locked .top-bar,
+    body.is-locked .dock,
+    body.is-locked .drawer,
+    body.is-locked .arrival-overlay {
+      filter: blur(16px) saturate(0.8);
+      transform: scale(0.985);
+      pointer-events: none;
+      user-select: none;
+      transition: filter 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body:not(.is-locked) .atlas-viewport,
+    body:not(.is-locked) .top-bar {
+      transition: filter 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .atlas-lock {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 20% 15%, rgba(45, 212, 191, 0.14), transparent 45%),
+                  radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.12), transparent 45%),
+                  rgba(5, 8, 14, 0.92);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      opacity: 1;
+      visibility: visible;
+      overflow: hidden;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.65s ease;
+    }
+    .atlas-lock.unlocked {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .lock-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      opacity: 0.45;
+      animation: lockOrbFloat 9s ease-in-out infinite alternate;
+    }
+    .lock-orb.o1 { width: 320px; height: 320px; background: #14b8a6; top: -90px; left: -70px; }
+    .lock-orb.o2 { width: 280px; height: 280px; background: #f59e0b; bottom: -80px; right: -60px; animation-delay: -4s; }
+    @keyframes lockOrbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -28px) scale(1.12); }
+    }
+    .lock-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 368px;
+      padding: 36px 28px 30px;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(160deg, rgba(17, 25, 39, 0.82), rgba(9, 13, 21, 0.90));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-align: center;
+      color: #f8fafc;
+      animation: lockCardIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes lockCardIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .lock-card.shake { animation: lockShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-11px); }
+      38% { transform: translateX(10px); }
+      58% { transform: translateX(-7px); }
+      78% { transform: translateX(5px); }
+    }
+    .lock-icon-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(45, 212, 191, 0.16), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      box-shadow: 0 0 32px rgba(45, 212, 191, 0.22);
+    }
+    .lock-icon-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 1px dashed rgba(45, 212, 191, 0.32);
+      animation: lockSpin 18s linear infinite;
+    }
+    @keyframes lockSpin { to { transform: rotate(360deg); } }
+    .lock-ring-burst {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid #2dd4bf;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .atlas-lock.opening .lock-ring-burst {
+      animation: lockBurst 0.65s ease-out forwards;
+    }
+    @keyframes lockBurst {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(2.35); opacity: 0; }
+    }
+    .lock-svg { width: 32px; height: 32px; color: #5eead4; overflow: visible; }
+    .lock-shackle {
+      transform-origin: 17px 11px;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .atlas-lock.opening .lock-shackle { transform: translateY(-4px) rotate(22deg); }
+    .lock-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #5eead4;
+      margin-bottom: 6px;
+    }
+    .lock-title {
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: #ffffff;
+    }
+    .lock-sub {
+      font-size: 0.84rem;
+      color: rgba(226, 232, 240, 0.68);
+      margin: 0 0 24px;
+      min-height: 20px;
+      transition: color 0.2s ease;
+    }
+    .lock-sub.err { color: #fb7185; font-weight: 600; }
+    .lock-sub.ok { color: #5eead4; font-weight: 600; }
+    .lock-stage { transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .lock-stage.hidden {
+      display: none;
+    }
+    .lock-stage.fade-in {
+      animation: stageFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes stageFadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    /* SLIDE TRACK */
+    .slide-track {
+      position: relative;
+      width: 100%;
+      height: 60px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+    .slide-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0;
+      background: linear-gradient(90deg, rgba(45, 212, 191, 0.28), rgba(245, 158, 11, 0.32));
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .slide-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 44px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, rgba(255,255,255,0.28) 0%, #ffffff 45%, rgba(255,255,255,0.28) 90%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: slideShimmer 2.4s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes slideShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .slide-thumb {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2dd4bf, #f59e0b);
+      color: #061017;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(45, 212, 191, 0.42);
+      cursor: grab;
+      z-index: 2;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .slide-thumb:active { cursor: grabbing; box-shadow: 0 8px 26px rgba(245, 158, 11, 0.55); }
+    .slide-thumb svg { width: 22px; height: 22px; }
+    .slide-track.snapping .slide-thumb,
+    .slide-track.snapping .slide-fill { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .lock-hint-small {
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: rgba(148, 163, 184, 0.65);
+    }
+    /* PIN DOTS + KEYPAD */
+    .pin-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.8px solid rgba(226, 232, 240, 0.42);
+      background: transparent;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pin-dot.filled {
+      background: #2dd4bf;
+      border-color: #2dd4bf;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.75);
+      transform: scale(1.22);
+    }
+    .pin-dot.err {
+      background: #fb7185;
+      border-color: #fb7185;
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.8);
+    }
+    .pin-dot.ok {
+      background: #fbbf24;
+      border-color: #fbbf24;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.85);
+      transform: scale(1.3);
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 264px;
+      margin: 0 auto;
+    }
+    .pin-key {
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pin-key:hover {
+      background: rgba(45, 212, 191, 0.16);
+      border-color: rgba(45, 212, 191, 0.45);
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.22);
+    }
+    .pin-key:active { transform: scale(0.9); background: rgba(45, 212, 191, 0.28); }
+    .pin-key.fn {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: rgba(226, 232, 240, 0.72);
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .lock-back {
+      margin-top: 18px;
+      background: none;
+      border: none;
+      color: rgba(226, 232, 240, 0.6);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 12px;
+      transition: color 0.18s ease;
+    }
+    .lock-back:hover { color: #5eead4; }
+
     @media (prefers-reduced-motion: reduce) {
-      .route-arc, .pin-ring, .sonar-wave { animation: none !important; }
+      .route-arc, .pin-ring, .sonar-wave, .lock-orb, .lock-icon-wrap::before, .slide-label { animation: none !important; }
       .map-camera.animating { transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
-<body>
+<body class="is-locked">
+
+  <!-- ANIMATED SLIDE-TO-UNLOCK + 4-DIGIT PIN LOCK SCREEN -->
+  <div class="atlas-lock" id="atlasLock" role="dialog" aria-modal="true" aria-label="Travel Atlas lock screen">
+    <div class="lock-orb o1" aria-hidden="true"></div>
+    <div class="lock-orb o2" aria-hidden="true"></div>
+    <div class="lock-card" id="lockCard">
+      <div class="lock-icon-wrap" aria-hidden="true">
+        <div class="lock-ring-burst"></div>
+        <svg class="lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="3"></rect>
+          <path class="lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </div>
+      <div class="lock-eyebrow">Private Travel Atlas</div>
+      <h1 class="lock-title">Abhay Thakur</h1>
+      <p class="lock-sub" id="lockSub">Slide right to unlock</p>
+
+      <!-- Stage 1: Slide to unlock -->
+      <div class="lock-stage" id="lockSlideStage">
+        <div class="slide-track" id="slideTrack" role="slider" tabindex="0" aria-label="Slide to unlock" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="slide-fill" id="slideFill"></div>
+          <span class="slide-label" id="slideLabel">Slide to unlock &rsaquo;&rsaquo;</span>
+          <div class="slide-thumb" id="slideThumb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="lock-hint-small">Drag thumb across &middot; India &amp; Nepal Atlas</div>
+      </div>
+
+      <!-- Stage 2: 4-Digit PIN -->
+      <div class="lock-stage hidden" id="lockPinStage">
+        <div class="pin-dots" id="pinDots" aria-label="PIN progress">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+        <div class="pin-pad" id="pinPad">
+          <button class="pin-key" type="button" data-digit="1">1</button>
+          <button class="pin-key" type="button" data-digit="2">2</button>
+          <button class="pin-key" type="button" data-digit="3">3</button>
+          <button class="pin-key" type="button" data-digit="4">4</button>
+          <button class="pin-key" type="button" data-digit="5">5</button>
+          <button class="pin-key" type="button" data-digit="6">6</button>
+          <button class="pin-key" type="button" data-digit="7">7</button>
+          <button class="pin-key" type="button" data-digit="8">8</button>
+          <button class="pin-key" type="button" data-digit="9">9</button>
+          <button class="pin-key fn" type="button" data-action="clear">CLR</button>
+          <button class="pin-key" type="button" data-digit="0">0</button>
+          <button class="pin-key fn" type="button" data-action="back" aria-label="Backspace">&#9003;</button>
+        </div>
+        <button class="lock-back" id="lockBackBtn" type="button">&larr; Back to slide</button>
+      </div>
+    </div>
+  </div>
 
   <!-- FULL-SCREEN INTERACTIVE 3D INDIA MAP (ONLY ELEMENT ON FRONT PAGE) -->
   <div class="atlas-viewport" id="atlasViewport" aria-label="Interactive 3D India travel map">
@@ -1111,6 +1504,9 @@
       </button>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
         <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      <button class="icon-btn" id="lockBtn" type="button" aria-label="Lock atlas" title="Lock atlas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
       </button>
     </div>
   </header>
@@ -2371,6 +2767,226 @@
         console.warn("Could not load photos/manifest.json:", err);
       }
     }
+
+    // Animated Slide-to-Unlock + 4-Digit PIN Lock (SHA-256 hash stored, no plaintext PIN)
+    (function initLockScreen() {
+      const PIN_HASH = "eeafcf2e9d8037ab51da8788043fdd0829500b7d8cc36aeb4503128b8a864cc5";
+      const UNLOCK_KEY = "atlas-unlocked-v1";
+      const lockEl = document.getElementById("atlasLock");
+      const cardEl = document.getElementById("lockCard");
+      const subEl = document.getElementById("lockSub");
+      const slideStage = document.getElementById("lockSlideStage");
+      const pinStage = document.getElementById("lockPinStage");
+      const trackEl = document.getElementById("slideTrack");
+      const thumbEl = document.getElementById("slideThumb");
+      const fillEl = document.getElementById("slideFill");
+      const labelEl = document.getElementById("slideLabel");
+      const dots = Array.from(document.querySelectorAll("#pinDots .pin-dot"));
+      const lockBtn = document.getElementById("lockBtn");
+      const backBtn = document.getElementById("lockBackBtn");
+
+      if (!lockEl || !trackEl || !thumbEl) return;
+
+      let entered = "";
+      let busy = false;
+      let dragging = false;
+      let startX = 0;
+      let maxDrag = 0;
+      let currentX = 0;
+      let stage = "slide";
+
+      function isUnlocked() {
+        try { return sessionStorage.getItem(UNLOCK_KEY) === "1"; } catch { return false; }
+      }
+      function setUnlocked(val) {
+        try {
+          if (val) sessionStorage.setItem(UNLOCK_KEY, "1");
+          else sessionStorage.removeItem(UNLOCK_KEY);
+        } catch {}
+      }
+      function setSub(text, cls) {
+        subEl.textContent = text;
+        subEl.className = "lock-sub" + (cls ? " " + cls : "");
+      }
+      function updateSlide(px) {
+        currentX = Math.max(0, Math.min(maxDrag, px));
+        const pct = maxDrag > 0 ? currentX / maxDrag : 0;
+        thumbEl.style.transform = `translateX(${currentX}px)`;
+        fillEl.style.width = `${currentX + 54}px`;
+        labelEl.style.opacity = String(Math.max(0, 1 - pct * 1.6));
+        trackEl.setAttribute("aria-valuenow", String(Math.round(pct * 100)));
+      }
+      function resetSlide() {
+        trackEl.classList.add("snapping");
+        updateSlide(0);
+        setTimeout(() => trackEl.classList.remove("snapping"), 340);
+      }
+      function openPinStage() {
+        stage = "pin";
+        entered = "";
+        updateDots();
+        slideStage.classList.add("hidden");
+        pinStage.classList.remove("hidden");
+        pinStage.classList.remove("fade-in");
+        void pinStage.offsetWidth;
+        pinStage.classList.add("fade-in");
+        setSub("Enter 4-digit PIN", "");
+      }
+      function backToSlide() {
+        stage = "slide";
+        entered = "";
+        updateDots();
+        pinStage.classList.add("hidden");
+        slideStage.classList.remove("hidden");
+        slideStage.classList.remove("fade-in");
+        void slideStage.offsetWidth;
+        slideStage.classList.add("fade-in");
+        resetSlide();
+        setSub("Slide right to unlock", "");
+      }
+      function updateDots(state) {
+        dots.forEach((d, i) => {
+          d.className = "pin-dot";
+          if (state === "ok") d.classList.add("ok");
+          else if (state === "err") d.classList.add("err");
+          else if (i < entered.length) d.classList.add("filled");
+        });
+      }
+      async function sha256Hex(str) {
+        const buf = new TextEncoder().encode(str);
+        const hash = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      async function verifyPin() {
+        busy = true;
+        try {
+          const digest = await sha256Hex(entered);
+          if (digest === PIN_HASH) {
+            updateDots("ok");
+            setSub("Unlocked · Welcome, Abhay", "ok");
+            lockEl.classList.add("opening");
+            setUnlocked(true);
+            setTimeout(() => {
+              document.body.classList.remove("is-locked");
+              lockEl.classList.add("unlocked");
+              busy = false;
+            }, 480);
+            return;
+          }
+        } catch (err) {
+          console.warn("PIN verification error:", err);
+        }
+        updateDots("err");
+        setSub("Wrong PIN — try again", "err");
+        if (navigator.vibrate) try { navigator.vibrate(120); } catch {}
+        cardEl.classList.remove("shake");
+        void cardEl.offsetWidth;
+        cardEl.classList.add("shake");
+        setTimeout(() => {
+          entered = "";
+          updateDots();
+          setSub("Enter 4-digit PIN", "");
+          busy = false;
+        }, 560);
+      }
+      function pressDigit(d) {
+        if (busy || stage !== "pin" || entered.length >= 4) return;
+        entered += d;
+        updateDots();
+        if (entered.length === 4) verifyPin();
+      }
+      function pressBack() {
+        if (busy || stage !== "pin" || !entered.length) return;
+        entered = entered.slice(0, -1);
+        updateDots();
+      }
+      function pressClear() {
+        if (busy || stage !== "pin") return;
+        entered = "";
+        updateDots();
+      }
+      function showLockedScreen() {
+        setUnlocked(false);
+        busy = false;
+        lockEl.classList.remove("opening", "unlocked");
+        document.body.classList.add("is-locked");
+        backToSlide();
+      }
+
+      // Skip lock animation if already unlocked in this tab session
+      if (isUnlocked()) {
+        document.body.classList.remove("is-locked");
+        lockEl.classList.add("unlocked");
+      }
+
+      // Pointer drag handlers for slide-to-unlock
+      function getMaxDrag() {
+        return Math.max(0, trackEl.clientWidth - thumbEl.offsetWidth - 10);
+      }
+      function onPointerDown(e) {
+        if (stage !== "slide" || busy) return;
+        dragging = true;
+        maxDrag = getMaxDrag();
+        startX = e.clientX - currentX;
+        trackEl.classList.remove("snapping");
+        thumbEl.setPointerCapture?.(e.pointerId);
+      }
+      function onPointerMove(e) {
+        if (!dragging) return;
+        updateSlide(e.clientX - startX);
+      }
+      function onPointerUp() {
+        if (!dragging) return;
+        dragging = false;
+        if (maxDrag > 0 && currentX >= maxDrag * 0.78) {
+          trackEl.classList.add("snapping");
+          updateSlide(maxDrag);
+          setTimeout(() => {
+            trackEl.classList.remove("snapping");
+            openPinStage();
+          }, 220);
+        } else {
+          resetSlide();
+        }
+      }
+      thumbEl.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
+      trackEl.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+          e.preventDefault();
+          maxDrag = getMaxDrag();
+          trackEl.classList.add("snapping");
+          updateSlide(maxDrag);
+          setTimeout(() => {
+            trackEl.classList.remove("snapping");
+            openPinStage();
+          }, 240);
+        }
+      });
+
+      document.getElementById("pinPad").addEventListener("click", e => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const digit = btn.getAttribute("data-digit");
+        const action = btn.getAttribute("data-action");
+        if (digit !== null) pressDigit(digit);
+        else if (action === "back") pressBack();
+        else if (action === "clear") pressClear();
+      });
+      backBtn.addEventListener("click", backToSlide);
+      if (lockBtn) lockBtn.addEventListener("click", showLockedScreen);
+
+      window.addEventListener("keydown", e => {
+        if (!document.body.classList.contains("is-locked")) return;
+        if (stage === "pin") {
+          if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pressDigit(e.key); }
+          else if (e.key === "Backspace") { e.preventDefault(); pressBack(); }
+          else if (e.key === "Escape") { e.preventDefault(); backToSlide(); }
+        }
+      });
+    })();
 
     // Boot
     (async function init() {
