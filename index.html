@@ -1031,27 +1031,80 @@
     .thumb-btn img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: #070a0f; display: block; }
     .thumb-btn .art-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Story Note Footer */
-    .arrival-story-card {
-      padding: 26px 30px;
-      border-radius: 20px;
-      background: var(--surface-strong);
-      border: 1px solid var(--line);
-      max-width: 820px;
+    /* Interactive City Filter Tabs */
+    .city-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin: -4px 0 22px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    .arrival-story-card h3 {
+    .city-tabs::-webkit-scrollbar { display: none; }
+    .city-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-strong);
+      color: var(--ink-muted);
       font-family: var(--font-mono);
       font-size: 0.68rem;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--coral);
-      margin: 0 0 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
     }
-    .arrival-story-card p {
+    .city-tab:hover {
+      border-color: var(--visited);
+      color: var(--ink);
+    }
+    .city-tab.active {
+      background: var(--visited);
+      border-color: var(--visited);
+      color: #051114;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(45, 212, 191, 0.32);
+    }
+    .city-tab .tab-count {
+      font-size: 0.62rem;
+      opacity: 0.78;
+    }
+    .city-tab.empty:not(.active) {
+      opacity: 0.62;
+    }
+    .city-empty-state {
+      padding: 40px 24px;
+      border-radius: 20px;
+      border: 1px dashed var(--line-strong);
+      background: var(--surface-strong);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .city-empty-state h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+    .city-empty-state p {
       margin: 0;
-      font-size: 0.98rem;
-      line-height: 1.75;
+      font-size: 0.88rem;
       color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .city-empty-state code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-inset);
+      color: var(--visited);
     }
 
     /* Wishlist Arrival Card */
@@ -1867,7 +1920,7 @@
           status: "visited",
           year: 2024,
           zoom: 3.9,
-          cities: ["Rishikesh", "Chopta", "Nainital", "Mukteshwar"],
+          cities: ["Rishikesh", "Nainital", "Almora", "Chakrata", "Chopta", "Mukteshwar"],
           companion: "Friends · Bike & Car",
           favoriteSpot: "Tungnath ridge sunrise above the clouds",
           food: "Aloo ke gutke & bun maska chai",
@@ -2129,6 +2182,9 @@
       flying: false,
       activeStateId: null,
       viewMode: "grid", // "grid" = All Photos, "slide" = Slideshow
+      
+      activeCity: "all",
+
       slideIdx: 0,
       flyTimer: null
     };
@@ -2419,8 +2475,54 @@
       }
     }
 
+    function extractCityName(img, stateData) {
+      const spot = String((img && img.spot) || "").trim();
+      if (spot.includes("·")) return spot.split("·")[0].trim();
+      if (spot && spot.toLowerCase() !== String(stateData.name || "").toLowerCase()) return spot;
+      return "";
+    }
+
+    function getCityKey(name) {
+      return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function getCityTabs(data) {
+      const allImgs = data.images || [];
+      const tabMap = new Map();
+
+      // Add cities from uploaded photos first (accurate live counts)
+      allImgs.forEach(img => {
+        const c = extractCityName(img, data);
+        if (!c) return;
+        const k = getCityKey(c);
+        if (!tabMap.has(k)) tabMap.set(k, { key: k, label: c, count: 0 });
+        tabMap.get(k).count += 1;
+      });
+
+      // Also include configured cities for multi-city navigation (e.g. Uttarakhand)
+      (data.cities || []).forEach(c => {
+        const label = String(c || "").trim();
+        if (!label) return;
+        const k = getCityKey(label);
+        if (!tabMap.has(k)) tabMap.set(k, { key: k, label, count: 0 });
+      });
+
+      return Array.from(tabMap.values());
+    }
+
+    function getFilteredImages(data) {
+      const allImgs = data.images || [];
+      if (!cam.activeCity || cam.activeCity === "all") return allImgs;
+      return allImgs.filter(img => {
+        const c = extractCityName(img, data);
+        const k = getCityKey(c);
+        return k === cam.activeCity || k.includes(cam.activeCity) || cam.activeCity.includes(k) && k.length > 2;
+      });
+    }
+
     function openArrival(id) {
       cam.slideIdx = 0;
+      cam.activeCity = "all";
       cam.viewMode = "grid"; // Always land on ALL PHOTOS first!
       const isVisited = STATE_DATA_MAP.has(id);
       document.getElementById("viewPills").style.display = isVisited ? "inline-flex" : "none";
@@ -2457,43 +2559,73 @@
         return;
       }
 
-      const imgs = data.images || [];
-      const galleryHtml = cam.viewMode === "grid"
-        ? `<div class="photo-wall">
-            ${imgs.map((img, i) => `
-              <button class="wall-card" type="button" data-zoom-slide="${i}" aria-label="View photo ${i + 1}">
-                <div class="wall-media">
-                  ${renderMedia(img, img.caption || data.name, data.id + i)}
-                  <span class="wall-index">${String(i + 1).padStart(2, "0")} / ${String(imgs.length).padStart(2, "0")}</span>
-                </div>
-                <div class="wall-info">
-                  <small>${escapeHTML(img.spot || data.name)}</small>
-                  <p>${escapeHTML(img.caption || "")}</p>
-                </div>
+      const allImgs = data.images || [];
+      const cityTabs = getCityTabs(data);
+      const imgs = getFilteredImages(data);
+      if (cam.slideIdx >= imgs.length) cam.slideIdx = 0;
+
+      // Keep header toggle count in sync with active city filter
+      const gridBtn = document.getElementById("modeGridBtn");
+      if (gridBtn) gridBtn.textContent = `All Photos (${imgs.length})`;
+
+      const activeTabObj = cityTabs.find(t => t.key === cam.activeCity);
+      const activeLabel = activeTabObj ? activeTabObj.label : data.name;
+      const folderHint = String(activeLabel).toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+
+      const cityTabsHtml = cityTabs.length >= 2
+        ? `<div class="city-tabs" role="tablist" aria-label="Filter photos by city">
+            <button class="city-tab ${cam.activeCity === "all" ? "active" : ""}" type="button" role="tab" aria-selected="${cam.activeCity === "all"}" data-city="all">
+              All <span class="tab-count">(${allImgs.length})</span>
+            </button>
+            ${cityTabs.map(t => `
+              <button class="city-tab ${cam.activeCity === t.key ? "active" : ""} ${t.count === 0 ? "empty" : ""}" type="button" role="tab" aria-selected="${cam.activeCity === t.key}" data-city="${escapeHTML(t.key)}">
+                ${escapeHTML(t.label)}${t.count > 0 ? ` <span class="tab-count">(${t.count})</span>` : ""}
               </button>
             `).join("")}
           </div>`
-        : `<div class="slideshow-wrap">
-            <div class="slide-stage">
-              ${renderMedia(imgs[cam.slideIdx], imgs[cam.slideIdx].caption || data.name, data.id + cam.slideIdx)}
-              <button class="slide-arrow prev" id="slidePrev" type="button" aria-label="Previous photo">‹</button>
-              <button class="slide-arrow next" id="slideNext" type="button" aria-label="Next photo">›</button>
-              <div class="slide-caption">
-                <div>
-                  <small>${escapeHTML(imgs[cam.slideIdx].spot || data.name)}</small>
-                  <p>${escapeHTML(imgs[cam.slideIdx].caption || "")}</p>
-                </div>
-                <span class="slide-count">${String(cam.slideIdx + 1).padStart(2, "0")} / ${String(imgs.length).padStart(2, "0")}</span>
-              </div>
-            </div>
-            <div class="slide-thumbs">
+        : "";
+
+      const galleryHtml = !imgs.length
+        ? `<div class="city-empty-state">
+            <h3>No photos for ${escapeHTML(activeLabel)} yet</h3>
+            <p>Upload photos into <code>photos/${escapeHTML(folderHint)}/</code> on GitHub and they will appear here automatically.</p>
+          </div>`
+        : cam.viewMode === "grid"
+          ? `<div class="photo-wall">
               ${imgs.map((img, i) => `
-                <button class="thumb-btn ${i === cam.slideIdx ? "active" : ""}" data-thumb="${i}" type="button" aria-label="Photo ${i + 1}">
-                  ${renderMedia(img, img.caption || data.name, data.id + i)}
+                <button class="wall-card" type="button" data-zoom-slide="${i}" aria-label="View photo ${i + 1}">
+                  <div class="wall-media">
+                    ${renderMedia(img, img.caption || data.name, data.id + i)}
+                    <span class="wall-index">${String(i + 1).padStart(2, "0")} / ${String(imgs.length).padStart(2, "0")}</span>
+                  </div>
+                  <div class="wall-info">
+                    <small>${escapeHTML(img.spot || data.name)}</small>
+                    <p>${escapeHTML(img.caption || "")}</p>
+                  </div>
                 </button>
               `).join("")}
-            </div>
-          </div>`;
+            </div>`
+          : `<div class="slideshow-wrap">
+              <div class="slide-stage" id="slideStage">
+                ${renderMedia(imgs[cam.slideIdx], imgs[cam.slideIdx].caption || data.name, data.id + cam.slideIdx)}
+                <button class="slide-arrow prev" id="slidePrev" type="button" aria-label="Previous photo">‹</button>
+                <button class="slide-arrow next" id="slideNext" type="button" aria-label="Next photo">›</button>
+                <div class="slide-caption">
+                  <div>
+                    <small>${escapeHTML(imgs[cam.slideIdx].spot || data.name)}</small>
+                    <p>${escapeHTML(imgs[cam.slideIdx].caption || "")}</p>
+                  </div>
+                  <span class="slide-count">${String(cam.slideIdx + 1).padStart(2, "0")} / ${String(imgs.length).padStart(2, "0")}</span>
+                </div>
+              </div>
+              <div class="slide-thumbs">
+                ${imgs.map((img, i) => `
+                  <button class="thumb-btn ${i === cam.slideIdx ? "active" : ""}" data-thumb="${i}" type="button" aria-label="Photo ${i + 1}">
+                    ${renderMedia(img, img.caption || data.name, data.id + i)}
+                  </button>
+                `).join("")}
+              </div>
+            </div>`;
 
       container.innerHTML = `
           <div class="arrival-header">
@@ -2511,13 +2643,19 @@
           ${data.food ? `<div class="meta-pill"><span>Food</span>${escapeHTML(data.food)}</div>` : ""}
         </div>
 
-        ${galleryHtml}
+        ${cityTabsHtml}
 
-        <article class="arrival-story-card">
-          <h3>Field Note</h3>
-          <p>${escapeHTML(data.story || data.memory)}</p>
-        </article>
+        ${galleryHtml}
       `;
+
+      // Bind city filter tabs
+      container.querySelectorAll("[data-city]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          cam.activeCity = btn.getAttribute("data-city") || "all";
+          cam.slideIdx = 0;
+          renderArrivalContent(id);
+        });
+      });
 
       // Bind photo clicks
       container.querySelectorAll("[data-zoom-slide]").forEach(btn => {
@@ -2534,12 +2672,29 @@
       });
       document.getElementById("slidePrev")?.addEventListener("click", () => stepSlide(-1));
       document.getElementById("slideNext")?.addEventListener("click", () => stepSlide(1));
+
+      // Touch swipe left/right in mobile slideshow
+      const stageEl = document.getElementById("slideStage");
+      if (stageEl) {
+        let touchX = 0;
+        stageEl.addEventListener("touchstart", e => {
+          if (e.touches.length === 1) touchX = e.touches[0].clientX;
+        }, { passive: true });
+        stageEl.addEventListener("touchend", e => {
+          if (!touchX || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchX;
+          touchX = 0;
+          if (Math.abs(dx) > 48) stepSlide(dx < 0 ? 1 : -1);
+        }, { passive: true });
+      }
     }
 
     function stepSlide(delta) {
       const s = STATE_DATA_MAP.get(cam.activeStateId);
-      if (!s || !s.images.length) return;
-      cam.slideIdx = (cam.slideIdx + delta + s.images.length) % s.images.length;
+      if (!s) return;
+      const imgs = getFilteredImages(s);
+      if (!imgs.length) return;
+      cam.slideIdx = (cam.slideIdx + delta + imgs.length) % imgs.length;
       renderArrivalContent(s.id);
     }
 
@@ -2583,7 +2738,7 @@
       document.getElementById("ttMeta").textContent = data
         ? `${reg.type} · ${data.year} · ${data.images.length} photos`
         : `${reg.type} · ${reg.lat.toFixed(1)}° N, ${reg.lon.toFixed(1)}° E`;
-      document.getElementById("ttHint").textContent = data ? data.memory : "Not visited yet — click to peek at this pin.";
+      document.getElementById("ttHint").textContent = data         ? `${(data.images || []).length} ${(data.images || []).length === 1 ? "photo" : "photos"} · click to explore`         : "Not visited yet — click to peek at this pin.";
       document.getElementById("ttCta").textContent = data
         ? `Click to fly in & view all ${data.images.length} photos →`
         : "Click to fly to state →";
@@ -2653,38 +2808,140 @@
       });
     }
 
-    // Drag to orbit/tilt & Zoom Dock
+    // Drag to orbit/tilt, pan when zoomed, cursor-anchored wheel zoom & 2-finger pinch zoom
+    const MIN_ZOOM = 0.65;
+    const MAX_ZOOM = 4.5;
+    const activePointers = new Map();
     let dragging = false, sx = 0, sy = 0, srz = 0, srx = 0, stx = 0, sty = 0;
+    let pinchStartDist = 0, pinchStartZoom = 1, pinchStartMidX = 0, pinchStartMidY = 0, pinchStartTx = 0, pinchStartTy = 0;
+
+    function clampPan() {
+      const limitX = Math.max(120, window.innerWidth * 0.55 * cam.zoom);
+      const limitY = Math.max(120, window.innerHeight * 0.55 * cam.zoom);
+      cam.tx = Math.max(-limitX, Math.min(limitX, cam.tx));
+      cam.ty = Math.max(-limitY, Math.min(limitY, cam.ty));
+    }
+
+    function zoomAtPoint(nextZoom, clientX, clientY, animated = false) {
+      const oldZoom = cam.zoom;
+      const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+      if (clamped === oldZoom) return;
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const px = (clientX ?? cx) - cx;
+      const py = (clientY ?? cy) - cy;
+      const ratio = clamped / oldZoom;
+      cam.tx = px - (px - cam.tx) * ratio;
+      cam.ty = py - (py - cam.ty) * ratio;
+      cam.zoom = clamped;
+      if (cam.zoom <= 1.02) {
+        cam.tx *= 0.85;
+        cam.ty *= 0.85;
+      }
+      clampPan();
+      applyCamera(animated);
+    }
+
+    function pointerDistAndMid() {
+      const pts = Array.from(activePointers.values());
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      return {
+        dist: Math.hypot(dx, dy) || 1,
+        mx: (pts[0].x + pts[1].x) / 2,
+        my: (pts[0].y + pts[1].y) / 2
+      };
+    }
+
     viewport.addEventListener("pointerdown", e => {
       if (cam.activeStateId || e.target.closest("button") || e.target.closest("aside") || e.target.closest(".bottom-dock") || e.target.closest(".top-bar")) return;
-      dragging = true;
-      sx = e.clientX; sy = e.clientY;
-      srz = cam.rotZ; srx = cam.rotX; stx = cam.tx; sty = cam.ty;
-      viewport.classList.add("dragging");
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       mapCamera.classList.remove("animating");
+
+      if (activePointers.size === 2) {
+        dragging = false;
+        const { dist, mx, my } = pointerDistAndMid();
+        pinchStartDist = dist;
+        pinchStartZoom = cam.zoom;
+        pinchStartMidX = mx;
+        pinchStartMidY = my;
+        pinchStartTx = cam.tx;
+        pinchStartTy = cam.ty;
+        viewport.classList.add("dragging");
+        return;
+      }
+
+      if (activePointers.size === 1) {
+        dragging = true;
+        sx = e.clientX; sy = e.clientY;
+        srz = cam.rotZ; srx = cam.rotX; stx = cam.tx; sty = cam.ty;
+        viewport.classList.add("dragging");
+      }
     });
+
     window.addEventListener("pointermove", e => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (cam.activeStateId) return;
+
+      if (activePointers.size === 2) {
+        const { dist, mx, my } = pointerDistAndMid();
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchStartZoom * (dist / pinchStartDist)));
+        const ratio = nextZoom / pinchStartZoom;
+        const ox = pinchStartMidX - cx;
+        const oy = pinchStartMidY - cy;
+        cam.zoom = nextZoom;
+        cam.tx = (mx - cx) - (ox - pinchStartTx) * ratio;
+        cam.ty = (my - cy) - (oy - pinchStartTy) * ratio;
+        clampPan();
+        applyCamera(false);
+        return;
+      }
+
       if (!dragging) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (cam.is3D) {
-        cam.rotZ = Math.max(-26, Math.min(26, srz + dx * 0.14));
-        cam.rotX = Math.max(8, Math.min(58, srx - dy * 0.16));
-      } else {
+      // Pan whenever flat, zoomed in past 1.15x, or middle-mouse; Shift+drag always tilts in 3D
+      if (!cam.is3D || (cam.zoom > 1.15 && !e.shiftKey)) {
         cam.tx = stx + dx;
         cam.ty = sty + dy;
+        clampPan();
+      } else {
+        cam.rotZ = Math.max(-26, Math.min(26, srz + dx * 0.14));
+        cam.rotX = Math.max(8, Math.min(58, srx - dy * 0.16));
       }
       applyCamera(false);
     });
-    window.addEventListener("pointerup", () => {
-      dragging = false;
-      viewport.classList.remove("dragging");
-    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 1) {
+        const remaining = Array.from(activePointers.values())[0];
+        dragging = true;
+        sx = remaining.x; sy = remaining.y;
+        srz = cam.rotZ; srx = cam.rotX; stx = cam.tx; sty = cam.ty;
+      } else if (activePointers.size === 0) {
+        dragging = false;
+        viewport.classList.remove("dragging");
+      }
+    }
+    window.addEventListener("pointerup", endPointer);
+    window.addEventListener("pointercancel", endPointer);
+
     viewport.addEventListener("wheel", e => {
       if (cam.activeStateId) return;
       e.preventDefault();
-      cam.zoom = Math.max(0.75, Math.min(2.8, cam.zoom - e.deltaY * 0.0014));
-      applyCamera(false);
+      const factor = Math.exp(-e.deltaY * 0.0014);
+      zoomAtPoint(cam.zoom * factor, e.clientX, e.clientY, false);
     }, { passive: false });
+
+    viewport.addEventListener("dblclick", e => {
+      if (cam.activeStateId || e.target.closest(".state-path") || e.target.closest("button")) return;
+      cam.rotX = 30; cam.rotZ = -3; cam.zoom = 1; cam.tx = 0; cam.ty = 0;
+      applyCamera(true);
+    });
 
     document.querySelectorAll(".bottom-dock [data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2707,12 +2964,18 @@
       updateMapLayers();
     });
     document.getElementById("zoomInBtn").addEventListener("click", () => {
-      cam.zoom = Math.min(2.8, +(cam.zoom + 0.22).toFixed(2));
-      applyCamera(true);
+      zoomAtPoint(+(cam.zoom * 1.28).toFixed(3), window.innerWidth / 2, window.innerHeight / 2, true);
     });
     document.getElementById("zoomOutBtn").addEventListener("click", () => {
-      cam.zoom = Math.max(0.75, +(cam.zoom - 0.22).toFixed(2));
-      applyCamera(true);
+      const target = +(cam.zoom / 1.28).toFixed(3);
+      if (target <= 1.05) {
+        cam.zoom = Math.max(MIN_ZOOM, target);
+        cam.tx = 0;
+        cam.ty = 0;
+        applyCamera(true);
+      } else {
+        zoomAtPoint(target, window.innerWidth / 2, window.innerHeight / 2, true);
+      }
     });
     document.getElementById("resetBtn").addEventListener("click", () => {
       cam.rotX = 30; cam.rotZ = -3; cam.zoom = 1; cam.tx = 0; cam.ty = 0;
