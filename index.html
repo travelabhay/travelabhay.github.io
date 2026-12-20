@@ -3233,10 +3233,13 @@
           const extraCities = Array.from(cityMap.get(stateId) || []);
           let entry = STATE_DATA_MAP.get(stateId);
           if (entry) {
-            // Refine single-folder Himachal spots nicely if filename matches spiti-*
+            // Map all photos/videos uploaded directly in photos/himachal/ to Spiti Valley
             entry.images = imgs.map(img => {
-              if (stateId === "HP" && /\/spiti[-_ ]?\d+/i.test(img.src)) {
-                return { ...img, spot: "Spiti Valley · Himachal Pradesh" };
+              if (stateId === "HP" && /^photos\/himachal\//i.test(img.src)) {
+                const cap = /^(frame|video)\s+\d+\s+·\s+himachal$/i.test(img.caption || "")
+                  ? img.caption.replace(/himachal$/i, "Spiti Valley")
+                  : img.caption;
+                return { ...img, spot: "Spiti Valley · Himachal Pradesh", caption: cap };
               }
               return img;
             });
