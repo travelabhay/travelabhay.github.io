@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abhay Thakur — India & Nepal Atlas</title>
+  <meta name="description" content="Interactive 3D India travel atlas by Abhay Thakur. Click any state to fly in and explore its photo journal." />
+  <meta name="theme-color" content="#080b10" />
+
+  <!-- Editorial Typography: Fraunces (serif display), Plus Jakarta Sans (clean UI), JetBrains Mono (coordinates) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM — Ultra-minimal Editorial Relief Cartography
+       ========================================================================= */
+    :root {
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Dark — Deep Monsoon Obsidian */
+      --bg: #080b10;
+      --bg-ocean: radial-gradient(circle at 50% 48%, #101925 0%, #090d14 55%, #06080c 100%);
+      --surface: rgba(14, 19, 28, 0.78);
+      --surface-strong: rgba(13, 18, 26, 0.94);
+      --surface-inset: rgba(255, 255, 255, 0.045);
+      --line: rgba(244, 239, 230, 0.11);
+      --line-strong: rgba(244, 239, 230, 0.22);
+
+      --ink: #f5f0e8;
+      --ink-muted: #a2adbe;
+      --ink-subtle: #667387;
+
+      --visited: #14b8a6;
+      --visited-bright: #2dd4bf;
+      --visited-deep: #0f766e;
+      --visited-glow: rgba(20, 184, 166, 0.42);
+      --visited-soft: rgba(20, 184, 166, 0.14);
+
+      --home: #f59e0b;
+      --home-bright: #fbbf24;
+      --home-deep: #92400e;
+      --home-glow: rgba(245, 158, 11, 0.46);
+      --home-soft: rgba(245, 158, 11, 0.15);
+
+      --coral: #e06d53;
+      --unvisited: #18202d;
+      --unvisited-stroke: rgba(186, 200, 220, 0.22);
+      --unvisited-hover: #253042;
+      --slab-1: #0d131d;
+      --slab-2: #070a0f;
+      --grid-line: rgba(245, 240, 232, 0.036);
+      --shadow-map: drop-shadow(0 38px 34px rgba(0, 0, 0, 0.62));
+      --shadow-ui: 0 20px 55px -20px rgba(0, 0, 0, 0.72);
+    }
+
+    html[data-theme="light"] {
+      /* Light — Archival Museum Parchment */
+      --bg: #f3eee4;
+      --bg-ocean: radial-gradient(circle at 50% 48%, #f8f4ec 0%, #efe9dc 58%, #e6ded0 100%);
+      --surface: rgba(252, 249, 243, 0.84);
+      --surface-strong: rgba(252, 249, 243, 0.96);
+      --surface-inset: rgba(34, 28, 20, 0.055);
+      --line: rgba(34, 28, 20, 0.12);
+      --line-strong: rgba(34, 28, 20, 0.24);
+
+      --ink: #191613;
+      --ink-muted: #524b41;
+      --ink-subtle: #7f7567;
+
+      --visited: #0f766e;
+      --visited-bright: #0d9488;
+      --visited-deep: #115e59;
+      --visited-glow: rgba(15, 118, 110, 0.30);
+      --visited-soft: rgba(15, 118, 110, 0.11);
+
+      --home: #c26a0a;
+      --home-bright: #d97706;
+      --home-deep: #78350f;
+      --home-glow: rgba(194, 106, 10, 0.34);
+      --home-soft: rgba(194, 106, 10, 0.12);
+
+      --coral: #b84a32;
+      --unvisited: #e3dbcc;
+      --unvisited-stroke: rgba(65, 55, 42, 0.26);
+      --unvisited-hover: #d7cdbb;
+      --slab-1: #cabfa9;
+      --slab-2: #b4a68e;
+      --grid-line: rgba(58, 48, 36, 0.055);
+      --shadow-map: drop-shadow(0 30px 26px rgba(55, 42, 24, 0.28));
+      --shadow-ui: 0 22px 50px -22px rgba(45, 34, 20, 0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background-color: var(--line-strong);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth);
+    }
+
+    /* =========================================================================
+       FULL-SCREEN MAP VIEWPORT (100vw x 100vh — ONLY MAP ON FRONT PAGE)
+       ========================================================================= */
+    .atlas-viewport {
+      position: fixed;
+      inset: 0;
+      background-image:
+        var(--bg-ocean),
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 56px 56px, 56px 56px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .atlas-viewport.dragging { cursor: grabbing; }
+    .atlas-viewport.is-flying { cursor: wait; }
+
+    #topo-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .map-perspective {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1600px;
+      perspective-origin: 50% 48%;
+      padding: 72px 24px 86px;
+    }
+    @media (max-width: 640px) {
+      .map-perspective { padding: 66px 8px 82px; }
+    }
+
+    .map-camera {
+      position: relative;
+      height: 100%;
+      max-height: 820px;
+      aspect-ratio: 600 / 660;
+      max-width: 100%;
+      transform-origin: 50% 50%;
+      transform-style: preserve-3d;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-camera.animating {
+      transition: transform 0.92s var(--ease-cinematic);
+    }
+
+    .map-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: var(--shadow-map);
+    }
+
+    /* State Polygons */
+    .state-path {
+      fill: var(--unvisited);
+      stroke: var(--unvisited-stroke);
+      stroke-width: 0.8px;
+      stroke-linejoin: round;
+      cursor: pointer;
+      transition: fill 0.25s ease, stroke 0.25s ease, opacity 0.45s var(--ease-smooth), transform 0.35s var(--ease-cinematic), filter 0.35s ease;
+    }
+    .state-path:hover, .state-path.is-hovered {
+      fill: var(--unvisited-hover);
+      stroke: var(--ink-muted);
+      stroke-width: 1.15px;
+    }
+    .state-path.visited {
+      fill: var(--visited);
+      stroke: rgba(255, 255, 255, 0.32);
+      stroke-width: 0.95px;
+      filter: drop-shadow(0 5px 12px var(--visited-glow));
+    }
+    .state-path.visited:hover, .state-path.visited.is-hovered {
+      fill: var(--visited-bright);
+      stroke: #ffffff;
+      stroke-width: 1.35px;
+      transform: translateY(-5px);
+      filter: drop-shadow(0 10px 22px var(--visited-glow));
+    }
+    .state-path.home {
+      fill: var(--home);
+      stroke: #fff3d6;
+      stroke-width: 1.35px;
+      filter: drop-shadow(0 6px 16px var(--home-glow));
+    }
+    .state-path.home:hover, .state-path.home.is-hovered {
+      fill: var(--home-bright);
+      transform: translateY(-6px);
+    }
+    .state-path.dimmed { opacity: 0.14; filter: none; }
+    .state-path.focused {
+      opacity: 1 !important;
+      stroke: #ffffff !important;
+      stroke-width: 1.45px !important;
+      filter: drop-shadow(0 0 22px var(--visited-glow)) !important;
+    }
+    .state-path.home.focused {
+      filter: drop-shadow(0 0 26px var(--home-glow)) !important;
+    }
+
+    /* Routes & Beacons */
+    .route-arc {
+      fill: none;
+      stroke: var(--home-bright);
+      stroke-width: 1.25;
+      stroke-dasharray: 4 5;
+      opacity: 0.5;
+      pointer-events: none;
+      animation: dash-flow 24s linear infinite;
+      transition: opacity 0.35s ease;
+    }
+    html[data-theme="light"] .route-arc { stroke: var(--coral); opacity: 0.58; }
+    @keyframes dash-flow {
+      from { stroke-dashoffset: 220; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .pin-group { pointer-events: none; transition: opacity 0.35s ease; }
+    .pin-hit { fill: transparent; pointer-events: all; cursor: pointer; }
+    .pin-ring {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 1.4;
+      opacity: 0.72;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pin-ripple 2.8s ease-out infinite;
+    }
+    .pin-core { fill: #fffdf7; stroke: var(--visited-deep); stroke-width: 1.4; }
+    .pin-home-core { fill: #fffdf7; stroke: var(--home-deep); stroke-width: 1.6; }
+    @keyframes pin-ripple {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    /* Expanding Sonar Wave during Fly-To Animation */
+    .sonar-wave {
+      fill: none;
+      stroke: var(--home-bright);
+      stroke-width: 2;
+      pointer-events: none;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sonar-expand 0.95s var(--ease-cinematic) forwards;
+    }
+    @keyframes sonar-expand {
+      0% { transform: scale(0.4); opacity: 0.95; stroke-width: 2.5; }
+      100% { transform: scale(6.5); opacity: 0; stroke-width: 0.4; }
+    }
+
+    /* Permanent Home Badge (Delhi) */
+    .state-path.intl {
+      fill: var(--coral);
+      stroke: rgba(255, 240, 232, 0.55);
+      stroke-width: 1.15px;
+      filter: drop-shadow(0 5px 14px rgba(224, 109, 83, 0.36));
+    }
+    .state-path.intl:hover, .state-path.intl.is-hovered {
+      fill: #f08469;
+      stroke: #ffffff;
+      transform: translateY(-5px);
+      filter: drop-shadow(0 10px 22px rgba(224, 109, 83, 0.48));
+    }
+    .state-path.intl.focused {
+      filter: drop-shadow(0 0 26px rgba(224, 109, 83, 0.55)) !important;
+    }
+    .idx-dot.intl { background: var(--coral); box-shadow: 0 0 8px rgba(224, 109, 83, 0.45); }
+    .tt-badge.intl { background: rgba(224, 109, 83, 0.16); color: var(--coral); }
+    .intl-pill { pointer-events: all; cursor: pointer; transition: opacity 0.3s ease; }
+    .intl-pill rect {
+      fill: rgba(11, 14, 20, 0.86);
+      stroke: var(--coral);
+      stroke-width: 1;
+      transition: fill 0.2s ease;
+    }
+    html[data-theme="light"] .intl-pill rect { fill: rgba(252, 249, 243, 0.95); }
+    .intl-pill:hover rect { fill: var(--coral); }
+    .intl-pill text {
+      font-family: var(--font-mono);
+      font-size: 8.2px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      fill: #f39a83;
+      transition: fill 0.2s ease;
+    }
+    html[data-theme="light"] .intl-pill text { fill: var(--coral); }
+    .intl-pill:hover text { fill: #0b0e14; }
+    .home-pill { pointer-events: all; cursor: pointer; transition: opacity 0.3s ease; }
+    .home-pill rect {
+      fill: rgba(11, 14, 20, 0.86);
+      stroke: var(--home);
+      stroke-width: 1;
+      transition: fill 0.2s ease;
+    }
+    html[data-theme="light"] .home-pill rect { fill: rgba(252, 249, 243, 0.95); }
+    .home-pill:hover rect { fill: var(--home); }
+    .home-pill text {
+      font-family: var(--font-mono);
+      font-size: 8.6px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      fill: var(--home-bright);
+      transition: fill 0.2s ease;
+    }
+    html[data-theme="light"] .home-pill text { fill: var(--home-deep); }
+    .home-pill:hover text { fill: #0b0e14; }
+
+    /* =========================================================================
+       MINIMAL FLOATING CHROME (Top Header + Bottom Dock)
+       ========================================================================= */
+    .top-bar {
+      position: fixed;
+      top: 18px;
+      left: 22px;
+      right: 22px;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    @media (max-width: 640px) {
+      .top-bar { top: 12px; left: 12px; right: 12px; }
+    }
+
+    .brand-chip, .top-actions {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-ui);
+    }
+    .top-actions { gap: 6px; padding: 6px 8px; }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--home);
+      box-shadow: 0 0 0 4px var(--home-soft), 0 0 12px var(--home-glow);
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.015em;
+    }
+    .brand-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--line-strong);
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+    @media (max-width: 560px) {
+      .brand-sep, .brand-sub { display: none; }
+      .brand-chip { padding: 8px 13px; }
+    }
+
+    .progress-chip {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+    .progress-chip strong { color: var(--visited); font-weight: 600; }
+    .progress-chip .ut-c { color: var(--home); }
+    @media (max-width: 700px) { .progress-chip { display: none; } }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--surface-inset); border-color: var(--line); }
+    .icon-btn svg { width: 14px; height: 14px; }
+
+    /* Bottom Floating Control Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-ui);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+    .dock-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .dock-btn:hover { color: var(--ink); background: var(--surface-inset); }
+    .dock-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 600;
+    }
+    .dock-btn.icon-only { width: 30px; padding: 0; font-size: 0.9rem; }
+    .dock-div {
+      width: 1px;
+      height: 16px;
+      background: var(--line-strong);
+      margin: 0 3px;
+      flex-shrink: 0;
+    }
+
+    /* Subtle Left-Bottom Legend + Right-Bottom Hint */
+    .corner-legend, .corner-hint {
+      position: fixed;
+      bottom: 28px;
+      z-index: 30;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      pointer-events: none;
+    }
+    .corner-legend { left: 26px; display: flex; gap: 14px; align-items: center; }
+    .corner-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .corner-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .corner-hint { right: 26px; }
+    @media (max-width: 980px) { .corner-legend, .corner-hint { display: none; } }
+
+    /* Flying Destination HUD Pill (Flashes during flight animation!) */
+    .flight-hud {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      border: 1px solid var(--home);
+      box-shadow: var(--shadow-ui);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s var(--ease-cinematic);
+    }
+    .flight-hud.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .flight-hud strong { color: var(--home); }
+
+    /* =========================================================================
+       SLIDE-OVER STATE INDEX DRAWER (On demand, keeps front page 100% pure!)
+       ========================================================================= */
+    .index-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(5, 8, 12, 0.42);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+    .index-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .index-drawer {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: min(340px, calc(100vw - 32px));
+      z-index: 75;
+      border-radius: 24px;
+      background: var(--surface-strong);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-ui);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 0.38s var(--ease-cinematic);
+    }
+    .index-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .drawer-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 500;
+      margin: 0;
+    }
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .drawer-close:hover { color: var(--ink); border-color: var(--line-strong); }
+    .drawer-search {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .drawer-search:focus { border-color: var(--visited); }
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 14px;
+    }
+    .group-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      padding: 10px 10px 6px;
+    }
+    .idx-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+    .idx-row:hover { background: var(--surface-inset); }
+    .idx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .idx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--unvisited-stroke); flex-shrink: 0; }
+    .idx-dot.visited { background: var(--visited); box-shadow: 0 0 8px var(--visited-glow); }
+    .idx-dot.home { background: var(--home); box-shadow: 0 0 8px var(--home-glow); }
+    .idx-name { font-size: 0.86rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .idx-row.wishlist .idx-name { color: var(--ink-muted); }
+    .idx-meta { font-family: var(--font-mono); font-size: 0.65rem; color: var(--ink-subtle); flex-shrink: 0; }
+
+    /* =========================================================================
+       HOVER TOOLTIP
+       ========================================================================= */
+    .map-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      width: 236px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--surface-strong);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-ui);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .map-tooltip.visible { opacity: 1; transform: translateY(0); }
+    .tt-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .tt-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
+    .tt-badge {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 99px;
+      background: var(--surface-inset);
+      color: var(--ink-muted);
+    }
+    .tt-badge.visited { background: var(--visited-soft); color: var(--visited); }
+    .tt-badge.home { background: var(--home-soft); color: var(--home); }
+    .tt-meta { font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-subtle); margin-bottom: 5px; }
+    .tt-hint { font-size: 0.78rem; color: var(--ink-muted); margin: 0; line-height: 1.4; }
+    .tt-cta { margin-top: 7px; font-family: var(--font-mono); font-size: 0.63rem; color: var(--home); letter-spacing: 0.05em; }
+
+    /* =========================================================================
+       DESTINATION ARRIVAL VIEW (Immersive State Photo Showcase after Fly-In)
+       ========================================================================= */
+    .arrival-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(6, 9, 14, 0.44);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.42s var(--ease-smooth);
+    }
+    html[data-theme="light"] .arrival-overlay {
+      background: rgba(243, 238, 228, 0.56);
+    }
+    .arrival-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .arrival-panel {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      transform: translateY(28px) scale(0.985);
+      transition: transform 0.5s var(--ease-cinematic);
+      display: flex;
+      flex-direction: column;
+    }
+    .arrival-overlay.open .arrival-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .arrival-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 28px;
+      background: var(--surface-strong);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 640px) { .arrival-nav { padding: 12px 14px; } }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .back-btn:hover { border-color: var(--home); color: var(--home); }
+
+    .arrival-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .view-pills {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-inset);
+      border: 1px solid var(--line);
+    }
+    .view-pills button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .view-pills button.active {
+      background: var(--visited);
+      color: #061413;
+      font-weight: 600;
+    }
+    html[data-theme="light"] .view-pills button.active { color: #f6faf9; }
+
+    .nav-step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+    .nav-step-btn:hover { border-color: var(--visited); color: var(--visited); }
+    @media (max-width: 640px) { .nav-step-btn { display: none; } }
+
+    .arrival-content {
+      width: min(1240px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 34px 0 60px;
+    }
+    @media (max-width: 640px) {
+      .arrival-content { width: calc(100% - 28px); padding: 22px 0 44px; }
+    }
+
+    .arrival-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .arrival-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 8px;
+    }
+    .arrival-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.3rem, 5vw, 3.8rem);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: -0.028em;
+      margin: 0;
+    }
+    .arrival-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .meta-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      border: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+    .meta-pill span {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-right: 7px;
+    }
+
+    /* ALL PHOTOS GALLERY WALL */
+    .photo-wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+    @media (max-width: 640px) {
+      .photo-wall { grid-template-columns: 1fr; gap: 14px; }
+    }
+    .wall-card {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface-strong);
+      box-shadow: var(--shadow-ui);
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.28s var(--ease-cinematic), border-color 0.25s ease;
+    }
+    .wall-card:hover { transform: translateY(-4px); border-color: var(--home); }
+    .wall-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #080b10;
+    }
+    .wall-media img, .wall-media .art-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s var(--ease-cinematic);
+    }
+    .wall-card:hover .wall-media img,
+    .wall-card:hover .wall-media .art-canvas { transform: scale(1.05); }
+    .wall-index {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(8, 11, 16, 0.78);
+      color: #fbbf24;
+      backdrop-filter: blur(8px);
+    }
+    .wall-info { padding: 14px 16px 16px; }
+    .wall-info small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--visited);
+      margin-bottom: 4px;
+    }
+    .wall-info p { margin: 0; font-size: 0.88rem; color: var(--ink); line-height: 1.45; }
+
+    /* SLIDESHOW STAGE */
+    .slideshow-wrap {
+      margin-bottom: 34px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-strong);
+      box-shadow: var(--shadow-ui);
+    }
+    .slide-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 52vh;
+      min-height: 260px;
+      background: #06090e;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) { .slide-stage { aspect-ratio: 4 / 3; } }
+    .slide-stage img, .slide-stage .art-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .slide-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(8, 11, 16, 0.72);
+      backdrop-filter: blur(10px);
+      color: #f5f0e8;
+      cursor: pointer;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .slide-arrow:hover { background: var(--visited); color: #061413; border-color: var(--visited); }
+    .slide-arrow.prev { left: 16px; }
+    .slide-arrow.next { right: 16px; }
+    .slide-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 36px 24px 18px;
+      background: linear-gradient(transparent, rgba(6, 9, 14, 0.9));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      color: #f5f0e8;
+    }
+    .slide-caption small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 3px;
+    }
+    .slide-caption p { margin: 0; font-size: 0.95rem; }
+    .slide-count {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+    }
+    .slide-thumbs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--surface-inset);
+      overflow-x: auto;
+    }
+    .thumb-btn {
+      position: relative;
+      width: 82px;
+      height: 54px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.58;
+      transition: opacity 0.18s ease, border-color 0.18s ease;
+    }
+    .thumb-btn.active { opacity: 1; border-color: var(--home); }
+    .thumb-btn img, .thumb-btn .art-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Story Note Footer */
+    .arrival-story-card {
+      padding: 26px 30px;
+      border-radius: 20px;
+      background: var(--surface-strong);
+      border: 1px solid var(--line);
+      max-width: 820px;
+    }
+    .arrival-story-card h3 {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin: 0 0 10px;
+    }
+    .arrival-story-card p {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--ink-muted);
+    }
+
+    /* Wishlist Arrival Card */
+    .wishlist-arrival {
+      margin: auto;
+      max-width: 540px;
+      padding: 36px;
+      border-radius: 24px;
+      background: var(--surface-strong);
+      border: 1px dashed var(--line-strong);
+      box-shadow: var(--shadow-ui);
+      text-align: center;
+    }
+    .wishlist-arrival h2 {
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      font-weight: 500;
+      margin: 10px 0 12px;
+    }
+    .wishlist-arrival p { color: var(--ink-muted); margin: 0 0 24px; line-height: 1.65; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 74px;
+      transform: translateX(-50%) translateY(10px);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .route-arc, .pin-ring, .sonar-wave { animation: none !important; }
+      .map-camera.animating { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FULL-SCREEN INTERACTIVE 3D INDIA MAP (ONLY ELEMENT ON FRONT PAGE) -->
+  <div class="atlas-viewport" id="atlasViewport" aria-label="Interactive 3D India travel map">
+    <canvas id="topo-canvas" aria-hidden="true"></canvas>
+    <div class="map-perspective">
+      <div class="map-camera animating" id="mapCamera">
+        <svg class="map-svg" id="indiaSvg" viewBox="0 0 600 660" role="img" aria-label="3D relief map of India with all 28 states and 8 union territories"></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Floating Top Bar -->
+  <header class="top-bar">
+    <div class="brand-chip">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name" id="brandName">Abhay Thakur</span>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-sub">India &amp; Nepal Atlas</span>
+    </div>
+
+    <div class="top-actions">
+      <span class="progress-chip" id="progressChip"><strong>0</strong>/28 States · <strong class="ut-c">0</strong>/8 UTs</span>
+      <button class="icon-btn" id="openIndexBtn" type="button" aria-label="Open states index">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        <span>Index</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Flight HUD Pill (appears smoothly while zooming into a state) -->
+  <div class="flight-hud" id="flightHud" aria-live="polite">
+    <span class="brand-dot" style="width:6px;height:6px;"></span>
+    <span id="flightText">Flying to <strong>Delhi</strong></span>
+  </div>
+
+  <!-- Subtle Corner Legend & Hint -->
+  <div class="corner-legend" aria-hidden="true">
+    <span><i style="background:var(--home)"></i>Home</span>
+    <span><i style="background:var(--visited)"></i>Visited</span>
+    <span><i style="background:var(--coral)"></i>Nepal</span>
+    <span><i style="background:var(--unvisited-stroke)"></i>Wishlist</span>
+  </div>
+  <div class="corner-hint" aria-hidden="true">Click any state to fly in · Drag to tilt</div>
+
+  <!-- Minimal Bottom Control Dock -->
+  <div class="bottom-dock" role="toolbar" aria-label="Map controls">
+    <button class="dock-btn active" data-filter="all" type="button">All</button>
+    <button class="dock-btn" data-filter="visited" type="button">Visited</button>
+    <button class="dock-btn" data-filter="wishlist" type="button">Wishlist</button>
+    <span class="dock-div" aria-hidden="true"></span>
+    <button class="dock-btn active" id="toggle3DBtn" type="button">3D</button>
+    <button class="dock-btn active" id="toggleRoutesBtn" type="button">Routes</button>
+    <button class="dock-btn icon-only" id="zoomOutBtn" type="button" aria-label="Zoom out">−</button>
+    <button class="dock-btn icon-only" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
+    <button class="dock-btn" id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <!-- Slide-Over Searchable State Index Drawer -->
+  <div class="index-backdrop" id="indexBackdrop"></div>
+  <aside class="index-drawer" id="indexDrawer" aria-label="All 28 states and 8 union territories">
+    <div class="drawer-head">
+      <div class="drawer-head-row">
+        <h2>Explore Regions</h2>
+        <button class="drawer-close" id="closeIndexBtn" type="button" aria-label="Close index">✕</button>
+      </div>
+      <input class="drawer-search" id="drawerSearch" type="search" placeholder="Search Delhi, Ladakh, Goa..." aria-label="Search state or union territory" />
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+  </aside>
+
+  <!-- Crisp Hover Tooltip -->
+  <div class="map-tooltip" id="mapTooltip" role="tooltip" aria-hidden="true">
+    <div class="tt-row">
+      <span class="tt-name" id="ttName"></span>
+      <span class="tt-badge" id="ttBadge"></span>
+    </div>
+    <div class="tt-meta" id="ttMeta"></div>
+    <p class="tt-hint" id="ttHint"></p>
+    <div class="tt-cta" id="ttCta"></div>
+  </div>
+
+  <!-- Destination Arrival Overlay (Opens seamlessly after fly-to animation!) -->
+  <div class="arrival-overlay" id="arrivalOverlay" role="dialog" aria-modal="true" aria-labelledby="arrivalTitle">
+    <div class="arrival-panel" id="arrivalPanel">
+      <div class="arrival-nav">
+        <button class="back-btn" id="backToMapBtn" type="button">← Back to India Map</button>
+        <div class="arrival-nav-right">
+          <div class="view-pills" id="viewPills">
+            <button type="button" id="modeGridBtn" class="active">All Photos</button>
+            <button type="button" id="modeSlideBtn">Slideshow</button>
+          </div>
+          <button class="nav-step-btn" id="prevStateBtn" type="button" aria-label="Previous visited state">‹</button>
+          <button class="nav-step-btn" id="nextStateBtn" type="button" aria-label="Next visited state">›</button>
+        </div>
+      </div>
+
+      <div class="arrival-content" id="arrivalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       TRAVEL_DATA — EDIT ALL YOUR PERSONAL INFO, STATES & PHOTOS RIGHT HERE!
+       =========================================================================
+       HOW TO ADD REAL PHOTOS:
+       1. Put your photos inside the `photos/` folder next to this `index.html`.
+       2. Replace `src: ""` with `src: "photos/delhi-1.jpg"` (or a Base64 URI).
+       3. Leave `src: ""` to show the bespoke atmospheric landscape artwork.
+       ========================================================================= */
+    const TRAVEL_DATA = {
+      profile: {
+        name: "Abhay Thakur",
+        handle: "@abhayexplorer",
+        homeStateId: "DL",
+        email: "abhaythakur093@gmail.com"
+      },
+
+      states: [
+        {
+          id: "DL",
+          name: "Delhi",
+          status: "home",
+          year: 2026,
+          zoom: 4.5,
+          cities: ["New Delhi", "Mehrauli", "Old Delhi", "Hauz Khas"],
+          companion: "Home Base · Solo & Friends",
+          favoriteSpot: "Humayun's Tomb at golden hour",
+          food: "Chandni Chowk parathas & daulat ki chaat",
+          memory: "Where every road trip begins before sunrise.",
+          story: "Delhi isn't just the pin where I live — it's the starting line for every weekend drive north into the hills or southwest toward desert forts. From crisp winter mornings at Lodhi Garden to evening warmth around India Gate and old-city rooftops, every lane carries its own story.",
+          images: [
+            { src: "", spot: "Lodhi Garden · New Delhi", caption: "Winter mist lifting over sandstone arches", theme: "dusk-dome" },
+            { src: "", spot: "Kartavya Path · Central Delhi", caption: "Late evening amber glow along the boulevard", theme: "golden-city" },
+            { src: "", spot: "Chandni Chowk · Old Delhi", caption: "Rooftop chai overlooking the old quarters", theme: "terracotta" },
+            { src: "", spot: "Humayun's Tomb · Nizamuddin", caption: "Symmetry and quiet light at dusk", theme: "dusk-dome" }
+          ]
+        },
+        {
+          id: "HP",
+          name: "Himachal Pradesh",
+          status: "visited",
+          year: 2025,
+          zoom: 3.8,
+          cities: ["Spiti Valley", "Manali", "Kasol", "Jibhi"],
+          companion: "Road Trip · 4 Friends",
+          favoriteSpot: "Key Monastery under clearing snow clouds",
+          food: "Hot siddu with ghee & Tibetan thukpa",
+          memory: "Starlit silence at 13,500 ft in Kaza after a ten-hour drive.",
+          story: "Our flagship mountain loop wound through cedar forests in Jibhi, climbed past Atal Tunnel, and crossed into the stark lunar valleys of Spiti. Watching first light touch Key Monastery after a freezing night in Kaza remains my favorite travel morning.",
+          images: [
+            { src: "photos/himachal/spiti-01.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 01 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-02.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 02 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-03.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 03 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-04.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 04 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-05.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 05 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-06.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 06 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-07.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 07 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-08.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 08 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-09.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 09 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-10.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 10 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-11.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 11 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-12.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 12 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-13.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 13 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-14.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 14 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-15.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 15 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-16.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 16 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-17.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 17 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-18.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 18 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-19.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 19 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-20.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 20 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-21.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 21 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-22.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 22 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-23.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 23 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-24.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 24 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-25.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 25 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-26.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 26 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-27.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 27 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-28.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 28 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-29.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 29 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-30.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 30 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-31.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 31 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-32.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 32 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-33.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 33 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-34.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 34 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-35.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 35 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-36.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 36 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-37.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 37 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-38.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 38 from Spiti Valley", theme: "alpine-dawn" },
+            { src: "photos/himachal/spiti-39.jpg", spot: "Spiti Valley · Himachal Pradesh", caption: "Frame 39 from Spiti Valley", theme: "alpine-dawn" }
+          ]
+        },
+        {
+          id: "LA",
+          name: "Ladakh",
+          status: "visited",
+          year: 2025,
+          zoom: 3.2,
+          cities: ["Leh", "Nubra Valley", "Pangong Tso", "Hanle"],
+          companion: "Expedition · Small Group",
+          favoriteSpot: "Midnight Milky Way above Hanle",
+          food: "Butter tea, momos & apricot jam",
+          memory: "Cobalt high-altitude lakes changing shade every twenty minutes.",
+          story: "Nothing prepares you for Ladakh's scale — thin crisp air, endless ochre canyons meeting vivid blue water at Pangong Tso, and a night sky in Hanle dense with stars from horizon to horizon.",
+          images: [
+            { src: "", spot: "Pangong Tso · 14,270 ft", caption: "Cobalt water shifting beneath barren peaks", theme: "teal-lake" },
+            { src: "", spot: "Khardung La Approach", caption: "Crisp altitude light across the valley road", theme: "high-pass" },
+            { src: "", spot: "Hunder · Nubra Valley", caption: "Silver dusk settling over high desert dunes", theme: "desert-dune" }
+          ]
+        },
+        {
+          id: "UK",
+          name: "Uttarakhand",
+          status: "visited",
+          year: 2024,
+          zoom: 3.9,
+          cities: ["Rishikesh", "Chopta", "Nainital", "Mukteshwar"],
+          companion: "Friends · Bike & Car",
+          favoriteSpot: "Tungnath ridge sunrise above the clouds",
+          food: "Aloo ke gutke & bun maska chai",
+          memory: "3 AM headlamp climb rewarded by glowing orange peaks.",
+          story: "My go-to reset whenever city noise stacks up — calm Ganga aarti evenings in Rishikesh and crisp winter climbs toward Chandrashila summit where the entire Garhwal horizon turned gold.",
+          images: [
+            { src: "", spot: "Chandrashila Summit", caption: "Snowline ridge lighting up past the cloud deck", theme: "mist-pine" },
+            { src: "", spot: "Triveni Ghat · Rishikesh", caption: "Blue-hour lamps reflected on the river bend", theme: "teal-lake" },
+            { src: "", spot: "Mukteshwar", caption: "Quiet balcony overlooking pine-covered ridges", theme: "alpine-dawn" }
+          ]
+        },
+        {
+          id: "RJ",
+          name: "Rajasthan",
+          status: "visited",
+          year: 2024,
+          zoom: 2.8,
+          cities: ["Jaipur", "Jodhpur", "Jaisalmer", "Udaipur"],
+          companion: "Road Trip · Family",
+          favoriteSpot: "Sunset over Lake Pichola",
+          food: "Dal baati churma & mirchi bada",
+          memory: "Terracotta forts, cobalt lanes, and golden desert dusk.",
+          story: "Driving across Rajasthan felt like flipping through a saturated film roll — blush sandstone in Jaipur, cobalt alleys below Mehrangarh, honey dunes outside Jaisalmer, and shimmering lakefront palaces in Udaipur.",
+          images: [
+            { src: "", spot: "Amber Fort · Jaipur", caption: "Carved sandstone arches catching late sun", theme: "desert-dune" },
+            { src: "", spot: "Thar Desert · Jaisalmer", caption: "Golden ripples curving across the Sam dunes", theme: "terracotta" },
+            { src: "", spot: "Mehrangarh · Jodhpur", caption: "Blue hour settling over fort ramparts", theme: "dusk-dome" }
+          ]
+        },
+        {
+          id: "GA",
+          name: "Goa",
+          status: "visited",
+          year: 2023,
+          zoom: 4.5,
+          cities: ["Panaji", "Palolem", "Fontainhas", "Anjuna"],
+          companion: "Scooter Loop · Friends",
+          favoriteSpot: "Morning walk through Fontainhas",
+          food: "Fish thali, poi bread & kokum soda",
+          memory: "Post-monsoon palm roads and slow sunsets in South Goa.",
+          story: "Five unhurried days riding backroads through South Goa — pastel facades in Fontainhas, warm afternoon rain over paddy fields, and quiet crescent beaches at Palolem.",
+          images: [
+            { src: "", spot: "Palolem Beach · South Goa", caption: "Monsoon swell rolling into a quiet palm bay", theme: "coastal-sunset" },
+            { src: "", spot: "Fontainhas · Panaji", caption: "Ochre and teal houses in the Latin Quarter", theme: "golden-city" },
+            { src: "", spot: "Agonda Shore", caption: "Golden horizon reflecting across wet sand", theme: "coastal-sunset" }
+          ]
+        },
+        {
+          id: "KL",
+          name: "Kerala",
+          status: "visited",
+          year: 2023,
+          zoom: 3.4,
+          cities: ["Munnar", "Alleppey", "Fort Kochi", "Varkala"],
+          companion: "Slow Train & Bus · Solo",
+          favoriteSpot: "Varkala cliffside dusk breeze",
+          food: "Appam with stew & filter coffee",
+          memory: "Velvet tea slopes fading into lantern-lit backwaters.",
+          story: "My first long solo journey south — misty tea estates in Munnar, silent palm canals in Alleppey, and warm red-brick charm in Fort Kochi all inside one unforgettable week.",
+          images: [
+            { src: "", spot: "Munnar Highlands", caption: "Layered emerald tea slopes in morning fog", theme: "mist-pine" },
+            { src: "", spot: "Alleppey Backwaters", caption: "Calm evening ripples along palm canals", theme: "teal-lake" },
+            { src: "", spot: "Varkala North Cliff", caption: "Red cliffs glowing above the evening tide", theme: "coastal-sunset" }
+          ]
+        },
+        {
+          id: "UP",
+          name: "Uttar Pradesh",
+          status: "visited",
+          year: 2022,
+          zoom: 2.9,
+          cities: ["Agra", "Varanasi", "Lucknow"],
+          companion: "Rail Loop · Friends",
+          favoriteSpot: "Dawn boat drift across Varanasi's ghats",
+          food: "Lucknawi kulcha & Banarasi tamatar chaat",
+          memory: "Sunrise marble in Agra and glowing lamps along the Ganga.",
+          story: "My earliest archived journey followed the grand river corridor by train — quiet sunrise symmetry in Agra, temple bells echoing across Varanasi's ghats, and slow-cooked classics in old Lucknow.",
+          images: [
+            { src: "", spot: "Dashashwamedh Ghat · Varanasi", caption: "Dawn mist drifting across ancient steps", theme: "terracotta" },
+            { src: "", spot: "Agra · Yamuna Bank", caption: "Warm sunrise light over marble domes", theme: "dusk-dome" }
+          ]
+        },
+        {
+          id: "NP",
+          name: "Nepal",
+          status: "intl",
+          year: 2025,
+          zoom: 3.6,
+          cities: ["Kathmandu", "Pokhara", "Nagarkot", "Patan"],
+          companion: "Cross-Border Trip",
+          favoriteSpot: "Annapurna sunrise over Phewa Lake",
+          food: "Steamed buff/veg momos & dal bhat",
+          memory: "Prayer flags fluttering across golden Himalayan ridgelines.",
+          story: "Crossing into Nepal brought a calm shift in rhythm — carved brick courtyards and spinning prayer wheels around Kathmandu, unhurried lakeside mornings in Pokhara, and crisp dawn views across the Annapurna massif.",
+          images: [
+            { src: "", spot: "Phewa Lake · Pokhara", caption: "Still morning reflections below the Annapurna peaks", theme: "teal-lake" },
+            { src: "", spot: "Boudhanath Stupa · Kathmandu", caption: "Prayer flags catching late afternoon light", theme: "terracotta" },
+            { src: "", spot: "Sarangkot Viewpoint", caption: "First pink glow across the Himalayan ridge", theme: "alpine-dawn" },
+            { src: "", spot: "Patan Durbar Square", caption: "Intricate carved wood and warm terracotta brick", theme: "golden-city" }
+          ]
+        }
+      ],
+
+      /* Optional short notes shown when flying into a Wishlist state */
+      wishlistNotes: {
+        ML: "Chasing living root bridges, canyon waterfalls, and emerald rivers across Shillong → Cherrapunji → Dawki.",
+        SK: "Alpine rhododendron valleys, prayer flags, and Kanchenjunga dawn along Gangtok → Lachung.",
+        JK: "Autumn chinar canopies along Dal Lake and pine meadows climbing toward Gulmarg & Pahalgam.",
+        AN: "Coral reefs, calm ferries, and quiet white-sand coves between Havelock and Neil Island.",
+        AR: "High eastern Himalayan passes winding past Dirang and Sela Pass into Tawang.",
+        KA: "Connecting sunrise boulder ruins at Hampi with coffee estates and Gokarna coves."
+      }
+    };
+
+    /* =========================================================================
+       ALL 28 STATES & 8 UNION TERRITORIES REGISTRY
+       ========================================================================= */
+    const INDIA_REGIONS = [
+      { id: "AP", name: "Andhra Pradesh", type: "State", lon: 79.74, lat: 15.91 },
+      { id: "AR", name: "Arunachal Pradesh", type: "State", lon: 94.72, lat: 28.22 },
+      { id: "AS", name: "Assam", type: "State", lon: 92.93, lat: 26.20 },
+      { id: "BR", name: "Bihar", type: "State", lon: 85.31, lat: 25.09 },
+      { id: "CT", name: "Chhattisgarh", type: "State", lon: 81.86, lat: 21.27 },
+      { id: "GA", name: "Goa", type: "State", lon: 74.12, lat: 15.30 },
+      { id: "GJ", name: "Gujarat", type: "State", lon: 71.19, lat: 22.26 },
+      { id: "HR", name: "Haryana", type: "State", lon: 76.08, lat: 29.05 },
+      { id: "HP", name: "Himachal Pradesh", type: "State", lon: 77.17, lat: 31.85 },
+      { id: "JH", name: "Jharkhand", type: "State", lon: 85.27, lat: 23.61 },
+      { id: "KA", name: "Karnataka", type: "State", lon: 75.71, lat: 15.31 },
+      { id: "KL", name: "Kerala", type: "State", lon: 76.27, lat: 10.55 },
+      { id: "MP", name: "Madhya Pradesh", type: "State", lon: 78.65, lat: 23.25 },
+      { id: "MH", name: "Maharashtra", type: "State", lon: 75.71, lat: 19.75 },
+      { id: "MN", name: "Manipur", type: "State", lon: 93.91, lat: 24.66 },
+      { id: "ML", name: "Meghalaya", type: "State", lon: 91.36, lat: 25.47 },
+      { id: "MZ", name: "Mizoram", type: "State", lon: 92.93, lat: 23.16 },
+      { id: "NL", name: "Nagaland", type: "State", lon: 94.56, lat: 26.15 },
+      { id: "OD", name: "Odisha", type: "State", lon: 84.40, lat: 20.45 },
+      { id: "PB", name: "Punjab", type: "State", lon: 75.34, lat: 31.14 },
+      { id: "RJ", name: "Rajasthan", type: "State", lon: 73.85, lat: 26.85 },
+      { id: "SK", name: "Sikkim", type: "State", lon: 88.51, lat: 27.53 },
+      { id: "TN", name: "Tamil Nadu", type: "State", lon: 78.65, lat: 11.12 },
+      { id: "TS", name: "Telangana", type: "State", lon: 79.01, lat: 17.85 },
+      { id: "TR", name: "Tripura", type: "State", lon: 91.98, lat: 23.94 },
+      { id: "UP", name: "Uttar Pradesh", type: "State", lon: 80.94, lat: 26.85 },
+      { id: "UK", name: "Uttarakhand", type: "State", lon: 79.01, lat: 30.15 },
+      { id: "WB", name: "West Bengal", type: "State", lon: 87.85, lat: 23.25 },
+      { id: "AN", name: "Andaman and Nicobar Islands", type: "UT", lon: 92.65, lat: 11.74 },
+      { id: "CH", name: "Chandigarh", type: "UT", lon: 76.78, lat: 30.73 },
+      { id: "DN", name: "Dadra and Nagar Haveli and Daman and Diu", type: "UT", lon: 72.90, lat: 20.30 },
+      { id: "DL", name: "Delhi", type: "UT", lon: 77.21, lat: 28.61 },
+      { id: "JK", name: "Jammu and Kashmir", type: "UT", lon: 75.34, lat: 33.77 },
+      { id: "LA", name: "Ladakh", type: "UT", lon: 77.57, lat: 34.15 },
+      { id: "LD", name: "Lakshadweep", type: "UT", lon: 72.64, lat: 10.56 },
+      { id: "PY", name: "Puducherry", type: "UT", lon: 79.81, lat: 11.94 },
+      { id: "NP", name: "Nepal", type: "Country", lon: 84.12, lat: 28.39 }
+    ];
+
+    /* Embedded pre-projected 36 India state/UT SVG paths (offline-ready, 0ms load!) */
+    const EMBEDDED_INDIA_PATHS = [{"id":"AN","cx":485.7,"cy":519.9,"d":"M483.4,533.5L483,535.2L483.9,535.9L482.5,537.3L484,538.9L483.4,542.4L481.7,543.3L483.3,544.1L481.8,546.1L479.6,542L479.4,538.4L480.6,539.6L481,534.9L481.7,532.8L483.4,533.5ZM485.4,532.4L485.2,533.8L483.7,533.4L483.1,532.2L484.4,530.9L485.5,531.1L485.4,532.4ZM485.5,530.6L484.4,530.9L482.7,531.2L482.6,526.6L483.2,523.2L482.9,521.1L484.1,520.6L484,517.6L484.6,515.9L485,510.7L485.5,509.1L486.6,508.7L487.7,507.2L488.6,508.1L488.4,511.5L489.1,512.9L488.4,514.7L488.5,516.5L487.1,517.7L486.3,517L485.3,519.9L486.5,520.2L487.3,522.9L487.1,525.1L487.4,526.6L485.5,530.6ZM479.1,557.4L480.3,559.4L480.5,561.4L479.3,564.4L477.5,563.8L476.6,561.6L476.5,559.5L479.1,557.4ZM481.3,545.9L482.2,548.5L480.5,549L480.3,548L481.3,545.9ZM503.2,625.2L504.6,630.6L504,633.5L502.5,634L501,629.8L500.1,629.3L499.7,627.4L500.2,626.2L503.2,625.2ZM500.7,621.5L501.5,622.7L500.9,623.9L499.5,625.2L499,623.9L500.7,621.5ZM484.1,588.3L484.7,590.1L482.9,590.3L482.7,588.6L484.1,588.3Z"},{"id":"AP","cx":249.3,"cy":465.6,"d":"M254.7,507.4L253.7,508.8L251.2,508.8L250.4,507.9L248.8,511.2L246.2,512.1L246,513.5L244.3,513.8L243.9,512.5L241.2,512.8L241.2,511.7L238.9,511.7L239.4,514.5L236.6,515.7L235.6,515.1L235.7,516.1L234.4,517.6L231.3,516.4L229.4,516.2L226.9,517L224.5,518.2L224.1,521L224,522.1L220.7,525.1L218.6,524.3L217.3,522.5L217.7,520.7L218.8,520.7L219.6,519.2L221.6,518.5L222.5,516.9L223.8,512.8L221.2,512.2L219.8,511.2L220,508.4L220.4,507L219.1,506.8L216.7,507.3L216.8,506.2L215.3,504.6L215.4,503.2L215.2,501.8L213.1,501.6L212.5,500L209.7,500.8L209.1,502.6L206.2,503.6L203.1,505.2L203.4,503.7L202.7,502.1L200.8,502.3L198.1,501.7L197.7,502.8L196,504L194.4,502.5L195.5,500.5L193.5,498.6L193.8,497.4L192.8,496L194.8,495.5L195.3,498L198,499L200.7,498.6L202.1,501L202.7,500.2L201.9,498.9L202,495.9L204,496.2L203.6,493.7L202.3,492.8L201.5,494L197.3,492.8L196.9,494.9L194.9,494.8L192.7,492.6L193,489.9L191.2,489.2L190.5,487.8L190.7,486.3L191.8,484.2L192.4,480.9L190.4,480.5L191.1,478.5L194.5,480L196.8,479.6L197.6,477.6L197.1,476L197.5,474.7L195.9,474L195.4,472L195.4,468.2L196.3,467.7L195.3,464.4L196.1,463L199.3,461.9L204.2,462.6L206.9,463.4L209.5,463.7L211,463.1L214.6,464.3L216.3,464L217.6,461.8L220.6,459.8L223.2,460.4L224.1,459.6L226.7,461.1L230,458.9L229.7,457.8L232,456.7L234.3,457.3L235.3,456.9L235.3,454.5L235.4,451.5L236.1,450.5L239.1,450.2L239.6,449.4L241.3,449.2L243.9,448L245.9,447.4L247.5,448L248.8,449.1L250.8,447.1L251.1,445.7L250.4,443.7L250.8,442.7L253.2,441.8L255.4,442.7L255.6,444.5L260.2,446.6L260.1,445.4L260.8,443.7L259.5,442.9L256.4,442.6L259,440.8L260.3,439.2L262.5,440.5L265.2,441.4L265.8,439.1L267,438L267.9,438.5L271.2,437.7L271.5,435.9L273.1,436.1L273.7,434.3L268.4,432.2L266.4,429.9L266,428.1L267.6,427.2L269.1,428.1L269.6,426.8L271.1,425.7L272.9,426.6L275.3,426.5L279.4,426.3L281.2,425.3L282.9,423.8L286,422.7L287,421.6L289.4,421.9L291,423.1L292.2,422.1L292.8,419.6L293.4,415.9L293,414.8L294.2,413.6L295.3,412.7L297.5,415.9L297.1,417.6L300.5,416.4L301.2,414.2L302.7,415.6L304.1,416L306.1,415.2L305,414.1L305.5,412.4L304.7,411.2L307.2,407.8L308.4,408.4L312.3,406.1L310.5,404.1L311.1,403.3L313.1,404.5L313.5,403L315.8,401.8L316.8,401.7L318.5,405.4L318.4,403.8L319.2,403.3L321,407.2L323.7,407.2L324.6,408.3L327.1,407.5L328.8,407.7L331,405.1L332.4,402.7L333.8,403.2L334.4,402L335.9,401.3L337,402.2L334.1,405.8L333.1,407.7L332.1,408.7L329.5,412.2L325.7,415.8L325.3,416.9L321.8,418.9L316.8,421.4L314.2,423.9L312.4,425.7L311,428.2L307.6,431.4L305.1,432.4L299.3,435.6L296.3,437.4L292.2,441L290.9,443.4L290.9,444.5L293,444.9L292.2,448.6L292.1,450.6L290.6,450.9L285.6,453.7L283.6,454.2L281.1,455.3L278.2,454.6L275.2,454.7L272.9,456L272,457.3L270.7,461.8L268.3,464.1L268.2,465.9L266.9,466.7L265,466.9L263.9,463.8L262.2,463.4L259.6,464.1L257.4,465.1L255.5,466.5L254.3,468.2L253.5,471.3L252,473.3L250.5,480.1L251.7,485.2L253.3,488.1L252.8,492.6L252.1,494.9L252.4,498.4L254.4,503.3L254,505.7L254.7,507.4ZM289.8,447.2L290.8,447.6L289.8,447.2Z"},{"id":"AR","cx":518.6,"cy":222.7,"d":"M510.1,231.8L511.1,233.6L510.2,233.9L506,237.5L502.6,241.2L503,242.9L500.7,244.4L496.5,245.6L495.2,245.1L489,245.9L485.8,244.3L481.9,243.6L479.9,245.1L477.7,245.1L476.1,245.8L473.1,246.5L471.6,246.5L471.5,244.1L470.2,242.9L470,240.9L470.9,238.6L470.6,236L469.8,234.2L468.5,234.8L463.2,234.3L461.6,232.2L461.5,231.2L462.7,229.7L462.8,227.7L466.4,227.5L467.4,229.4L469.3,228.4L470.6,228.6L472.4,227L474.3,226.5L475.2,228.2L478.1,227.4L479.8,227.3L481.8,225.7L483,224.1L481.7,222.2L482.2,221L484.2,219.4L486,219.4L488.3,217.3L492,216.5L491.2,214.6L493,213.1L494.1,210.3L496.9,209.4L499.3,209.9L503.4,208.9L505.5,208.8L506.1,206.1L509.1,203.7L509.6,201.9L511.5,199.7L512.8,199.6L514.1,198L516.5,198L516.8,196.9L518.6,195.9L520.7,198L522.2,198.9L529.1,200.5L529.5,201.7L532.8,202L534.4,198.3L535.3,198.2L537.4,196.5L540.7,194.6L542,194.8L544.5,193.1L546,195.2L547.3,197.9L550,197.5L549.2,199.2L546.8,199.9L545.6,201.7L547.4,204L549.2,202.2L550.8,202L552.3,203.4L552.7,205.2L554,207.1L553.5,208.7L551.5,209.4L551.9,210.4L548.8,213L549.6,213.6L548.6,215.7L552.1,215L553.4,214.1L554.9,214L557.1,216L559.2,215.7L561.1,217.2L562.8,216.1L564.3,217.5L565.2,217.5L567.9,219.1L567.2,220.4L567.2,222.4L568.2,223.5L568,225.5L565.8,225.7L564,227.5L561.7,228.8L559.4,231.6L559.9,233.8L559.4,234.9L560.4,236L562.8,239.9L564.2,241.3L562.3,242.4L560.8,241.1L558.6,240.4L559,238.9L557.4,237.1L553.9,236.7L552.1,238.1L548.4,238.2L544.5,239.7L543.2,240.6L541.8,243.2L539.2,244L538.2,246.4L537,246.2L535.6,248.1L533.6,248L532.3,250.5L530.1,251.4L528.8,250.8L528.2,247.4L528.7,245.8L528.1,243.5L529.2,243.6L531.3,242L532.7,241.5L533.4,239.3L534.3,238.8L536.1,239.5L538.1,238.8L540.2,238.7L542.1,237.8L543.1,236.7L541.7,235.2L540.7,235.3L540.5,233L538.8,231.5L538.7,229.1L542.3,224.4L539.5,224.2L535.6,224.5L534,226L531.5,226.9L530.2,226.4L527,227.4L521.8,229.3L514.6,232.8L512.9,232.4L510.5,231.2Z"},{"id":"AS","cx":484.8,"cy":257.3,"d":"M531.3,242L529.2,243.6L528.1,243.5L526.4,245L524.2,246.1L523.1,245.3L522.1,246.1L520.7,248.4L519.7,249.4L516.9,249.9L513.6,252.2L513.5,253.8L511.9,255.3L511.4,253.3L509.6,255.4L509.2,257.6L508.1,258.2L506.2,261.2L505.4,265.4L505.8,266.4L504,267.9L502.1,267.8L502.1,265.4L500.3,266.7L500.7,267.7L497.8,270.2L497.3,271.3L495.7,272.2L493.9,274L496.2,276.2L496.5,278.8L494.8,280.1L494.2,282.5L492.4,285.6L492.4,286.8L491.1,289.1L489.9,288.8L489.4,290.9L489.5,293.6L488,296.9L486,297.3L484.2,296.7L483.5,294.9L482.2,298.1L481,298.5L480.8,300L479.6,300.2L479.3,301.6L477.5,302.1L477.3,300.1L474.9,300.2L473.6,299.4L474.3,297.9L473.5,294.9L474.2,291.5L474.9,290.3L473.8,287L475,286.7L476.6,288L479,287.5L477.3,284.4L478.4,282.8L479.4,283L480.9,282.7L481.7,281.5L483.2,280.8L484.1,279.3L481.5,276.2L480,275.6L481.7,273.4L480.3,273.9L478.8,272.5L477.7,270.4L473.7,270.5L472.3,271.4L472.3,268.5L473.3,266.6L472.6,265.3L474.6,263.4L472.7,263.2L467.1,263.9L466.4,262.3L464.5,264L464.5,265.4L461.9,264L459.4,268L457.4,268L455.3,270.4L453.9,267.8L451.4,268.3L451.7,267L450.3,265.8L446.1,265.6L444.5,266.4L440.9,264.9L436.3,265.9L435.2,265.6L434,266.5L431.1,270.3L433.3,272.7L430.7,273.9L430.5,275.4L430.8,272.5L429.8,270.2L430,267.1L430.8,265.8L427.9,261.2L427.4,260.3L428.9,257.5L430,256.9L430.5,252.2L430.2,250.5L430.3,249.7L433.8,249.8L436.5,248.9L437.2,247.2L439.1,247.1L440.6,246.2L442.9,248L446.1,249L450.4,248.8L452.2,248.8L453,247.9L455.6,248.1L457.4,248.8L458.7,247.5L460.3,248.6L462.7,247.9L464.1,248.1L467.6,245.9L469.3,247.2L470.6,247.4L471.6,246.5L473.1,246.5L476.1,245.8L477.7,245.1L479.9,245.1L481.6,244.1L485.8,244.3L488.3,246.1L495.2,245.1L496.5,245.6L500.1,244.9L503,242.9L502.6,241.2L506,237.5L510.2,233.9L511.1,233.6L510.1,231.8L512.9,232.4L514.6,232.8L521.8,229.3L527,227.4L530.2,226.4L531.5,226.9L533.9,226.1L535.6,224.5L539.5,224.2L542.3,224.4L538.7,229.1L538.8,231.5L540.5,233L540.7,235.3L541.7,235.2L543.1,236.7L542.1,237.8L540.2,238.7L538.1,238.8L536.1,239.5L534.3,238.8L533.4,239.3L532.7,241.5L531.4,242.3Z"},{"id":"BR","cx":352.4,"cy":271.2,"d":"M330.7,251.8L329,250.8L327.8,248.3L324.1,246.6L323.9,243.3L322.4,242.5L322.9,240.7L321.3,238.6L320.5,237.3L319.9,235.5L323.3,235.2L324.8,233.6L327.7,235L328.1,236.1L334.4,237.3L335.6,239.7L334.8,243.3L336.9,244.2L338.1,243.8L340.6,245.1L341.9,246.8L344.9,246.9L344.6,248.4L346,249.3L347.4,249.6L351.3,247.6L353.1,247.3L354.7,248.2L354.6,250.9L356.3,252.5L357.1,253.1L358.9,251.4L360.2,251.1L363.1,252.2L365.9,252.3L369.6,253.7L370.1,254.6L372.9,256L375.2,255.7L378.7,253.3L379.6,255.5L380.9,256.5L384.7,256.4L386.4,255.7L388.8,257L390,257L393.5,255.8L396.9,256.7L398.1,255.4L398.3,253.6L400.7,255.4L401.4,258L399,259.6L397.6,261.1L395.8,261.8L393.5,263.9L393.4,264.8L393,266L393.1,267L394.3,267.5L395.7,270.3L397.2,270.8L396.7,272.9L397.5,275.2L395.6,274.1L393.8,274.9L392,276.6L392.3,278.1L393.5,279L393,280.1L391.9,279.7L391,279.8L390.6,278.7L388.1,278.3L386.7,281.1L384,280.5L383.4,283.2L381.2,283.9L380.8,287.4L380,288L378.9,292.5L377.1,292.5L376.4,294.2L373.4,292.7L371.6,293.7L370.8,292.9L368.8,294.9L367.9,297.7L366.1,296.2L364.7,295.8L365.2,293.9L362.1,293L362,291.1L360.7,289.5L358.4,290.3L354.8,288.7L353.5,291.9L353.7,293.3L351.2,294.5L348.2,294L347.4,294.9L343,297.7L341.8,296.8L339.6,297.7L339.3,295.8L337.7,294.5L333.7,297.1L332.1,299.4L331.4,298.4L329.3,297.2L329,295.3L327.7,294.6L324.7,294.4L323.2,292.3L321.9,294.1L320.7,294.5L317.8,295L313.9,294.6L314.4,292.2L313.7,290.3L311.9,289.5L311.1,284.8L311.1,281.3L314.5,278.8L316.6,278.1L318.3,276.7L320.2,276.2L321.7,273.7L324.5,272.1L324.4,270.9L325.6,270.2L326.8,271.5L328.8,271.5L329.2,269.9L333.2,271.2L334,270.2L334.5,269L331.6,267.1L329.5,265.6L328.4,265.8L324,262.7L324.6,260.3L326.2,259.3L325.9,257L321.3,255.6L321.5,254.5L323.9,253.5L325.1,251.8L328.1,252.5L330.7,251.8Z"},{"id":"CH","cx":190.7,"cy":166.3,"d":"M191.6,167.2L190,167L189.5,165.6L191.8,165.7L191.6,167.2Z"},{"id":"CT","cx":287.3,"cy":358.9,"d":"M286.7,383.2L285.4,382.2L284.1,383.2L283.5,385.1L284,386.1L285.8,386.9L286.1,388L287.6,388.3L287.5,391.4L286.9,393.8L288.2,393.6L288.7,395.3L289.8,395.3L289.3,399.7L290.1,401.3L290.9,405.2L289.6,405.5L289.3,407.7L288,408.7L284.5,410.2L284.7,412L282.2,414.9L281.8,416.1L280.1,416.3L277.8,418.3L277.7,420L276.9,422L276.9,423.4L275.4,425L275.3,426.5L272.9,426.6L271.1,425.7L269.6,426.8L268.4,426.9L267.5,422L267.7,419.7L265.6,420.3L265.3,419L263.6,419.7L263.4,417L262.7,414.5L261.4,412.9L258.1,410.8L256.6,411.2L254.8,409.1L254.8,408.2L256.1,406.6L254.7,404.8L255.8,402.3L255.8,400.8L256.9,400L258.6,397.1L260.3,395.9L261,397.6L263.5,398.1L265.3,396.6L266.1,393.5L262.8,391.7L262,390L260.1,388.9L259.7,387.7L258.3,387.6L259.4,385.4L259.7,382.2L259,381.4L257.6,381.6L257,379.4L261.2,377.7L260.6,376.5L261.1,372.8L259.3,372.9L260.3,371.1L260,368.1L259.7,365.9L258.2,366L257.8,362.7L258.2,361.2L261,360.2L261.8,358.1L263.2,355.4L262.8,351.6L263.6,349.6L264.7,349.6L265.2,348.2L265,347L266.4,342.8L268.1,343.8L268.9,340.2L270.2,339.2L270.1,336.3L271.6,335.2L272.6,335.9L274,334.6L276.8,335.3L279.5,334.3L279.9,332.8L281.4,331.7L282.6,329.8L282.3,327.6L283.8,327.3L285.5,325.5L285.3,323.6L288.6,323L290,318.9L288.3,317.2L286.1,316.9L284.9,314.5L283.1,314.9L281.9,314.2L279.2,314.9L279.3,311.9L280.8,310.7L279.2,308.4L279.1,307.5L280.3,306.7L281.4,308.4L282.9,309L284.9,307.7L286.5,307.9L287.9,308.8L290.2,308.1L291.1,308.7L295.5,309.5L298,308.4L299.1,306.8L301.3,305.9L303.7,307.7L306.4,307.7L308.5,306.7L310.7,303.1L312.6,303.4L314.1,305.5L315.1,307.9L317.6,308.8L318.9,313L321.9,313.8L323.3,312.5L323.3,315.1L322.3,317.4L324.4,318.5L323.7,321.7L324.2,322.9L326.3,325.5L329.9,325.6L330.3,326.6L328.9,328.1L328.4,329.6L327.4,331.3L325.8,332.3L324.6,332.3L323.2,333.6L323.2,334.5L323.9,335.7L323.2,337.6L320.5,338.2L319.4,339.1L316.2,340.9L314.5,344.1L314.6,345.6L315.5,348.4L313.1,350.9L313.6,352L311.7,352.4L310.9,354.8L312,356.7L311.9,357.9L309.7,357.2L308.2,361.9L306.1,362.5L304.1,361.2L298.1,361.6L298.1,362.9L296.6,365.7L295.3,366.4L294.8,368.1L292.6,367.1L292.8,370.5L293.3,371.8L292.5,373.2L294.4,375.7L293.7,377.6L294.1,380.2L293.4,381.4L293.7,383.1L299.5,384.4L299.1,387.5L297.3,388.6L296.1,386.6L294.5,386L292.7,387.4L291.3,384.7L289.8,384.5L287.7,383.1L286.7,383.2Z"},{"id":"DL","cx":196.8,"cy":210.2,"d":"M199,207.6L200.2,208.8L200.6,210.2L200.2,211.8L201.1,212.8L199.4,213.6L198,215.2L197,213.4L194.9,212.3L192.7,213.2L192,212.2L192.7,210.5L193.9,209.7L193.7,207L197,205.7L198.7,205.8L198.6,207.1Z"},{"id":"DN","cx":122.7,"cy":380.1,"d":"M120.8,380.1L120.3,378.4L122.3,377.8L124.6,378.6L124,380.3L125.4,381.8L124,382.5L120.9,381.7L120.8,380.1ZM119.4,375.2L118.4,377L118.5,375.3L119.4,375.2ZM83.4,369.7L84.9,369.7L84.5,370.5L83.4,369.7Z"},{"id":"GA","cx":140.9,"cy":473.3,"d":"M138.6,472.1L135.5,470.9L134,466.4L137.5,466L138.7,466.2L139.7,468.7L142,467.9L144.2,467.6L144.9,470.3L144.9,472.8L145.8,474.9L144.6,475.7L145.6,476.7L144.8,478.4L145.3,479.5L143.5,481.7L141.4,482.2L139.5,479.2L137.7,473.5L138.6,472.1Z"},{"id":"GJ","cx":95.3,"cy":330.8,"d":"M116.7,355.3L116.1,354.3L114.4,353.2L116,352L113.1,350.2L114.6,348.7L112.5,346.1L113.6,341.4L115.1,340.7L117,341.5L119.1,340.7L120.5,339.2L115.3,339.4L112.6,338.6L111.6,339.9L110.1,338.7L109.4,341.5L107.7,345.1L106.9,347.1L107.6,348.4L106.7,349.9L108.8,352.4L107.5,355.7L105.2,358.7L105.3,360.7L99.9,363.1L97.3,364.7L94.2,365.7L92.9,367.2L90.8,367.7L88.7,368.6L85.8,369.9L84.9,369.7L83.4,369.7L81.7,370.7L74.8,367.6L71,364.8L68.2,362.4L66.2,360.2L61.2,354.1L55,348.3L55.5,347.2L54.7,348.1L52.2,345.8L47.6,340.3L47.1,338.8L48.4,336.3L51.2,338.1L51.5,340.7L54.5,338.8L57.2,338.3L58.1,337.5L59.6,337.6L62.1,336.7L64.1,335.8L66.1,334.2L68.9,334L70.6,331.9L70.5,330.7L71.9,329.8L73.9,327L74.8,328.2L75.7,326.4L76.8,324.5L79.2,322.8L79.7,321.4L75.8,321.6L74.3,320.8L72.3,320.8L69.6,323.8L68,326.7L65.2,327.2L62.3,328.6L60.1,329.2L55.9,328.9L50.6,327.6L41.5,321.7L39.6,319.6L40,318L37.3,316.8L37.5,315.4L35.9,315.2L35.6,313.6L32.5,313.1L31.8,311.6L33.1,311.2L33.7,307.7L36.1,305.8L43.7,305.7L43.9,299.2L45.5,300.3L47.2,299.1L48.3,300.7L50,299.6L51.8,300.4L54,299.5L57.3,299.8L59.1,299.3L61.6,301.7L67,301.7L68.6,299.2L77.1,296.7L77,300.1L78.8,300.8L81.3,300.7L82.6,299.2L84.6,297.8L85.8,298L86.8,296.4L84.8,296.2L84.6,293.2L86.9,291.6L88.3,292.1L90.1,292.8L91.8,292.6L93.6,291.5L96,291.6L96.9,292.3L99.4,291.6L101.7,291.6L104.3,290.8L106.2,292.7L109.3,292.4L109.7,293.8L112.3,296.8L112.7,295.1L115.7,295.8L116.5,297.8L120.8,297.9L121.5,295.5L123.1,295.1L122.9,297.2L124.3,298L122.7,301.3L123.8,302.6L125.4,303.6L126,305.1L127.3,304.1L128.9,304.3L129.1,306.7L128.3,308.9L130.2,311.1L131.1,313L132,312.1L133.5,312.7L133,316.2L135.3,316.1L136.7,316.6L137.8,318.4L139.1,317.6L142.4,319.8L142.1,321.6L144.4,321.5L145.7,323.9L147,327.2L148.3,327L148.3,328.8L147.2,330.5L146.8,332.4L144.7,332.2L142.6,334.6L140.9,334.1L142,336.7L143.8,336.2L143.3,338.6L141.1,337.9L140.8,339L142.1,340.8L142.1,343L141.6,344.6L142.5,345.9L138.7,347.5L136.5,348.1L136.6,349.7L137.6,350.6L136.4,352L136.8,354.4L139.5,354.4L142.8,353.5L144.9,353.6L145.7,354.8L143.7,355.5L140.7,355.9L139.1,356.9L138.8,358.7L136.6,359.3L136.4,361.2L133.7,361.6L135,363.1L136.2,364.1L137.1,364.6L137.8,365.9L138.8,367.8L138.3,370L137.5,369.9L136.9,372.1L135.2,373.2L133.5,373.2L132.8,372L130.2,370.1L129,372L130.2,372.8L130.1,374.5L128.9,376.7L129.1,380.2L127,380.1L126.1,381.8L124,380.3L124.6,378.6L122.3,377.8L120.3,378.4L120.8,380.1L119.2,379.8L117.4,381.6L116.8,379.5L117.5,377.6L118.4,377L119.4,375.2L119.7,373L118.9,369.5L116.4,363.7L114.6,362.7L114.9,360.5L114.1,358.4L115.2,357.9L115.9,355.6ZM109.7,348.9L108.6,345.6L110,344.4L111.2,346.4L109.7,348.9Z"},{"id":"HP","cx":199.3,"cy":140.4,"d":"M218.8,154.4L217.6,155.5L215,156.5L212.5,156.7L210.6,158.1L210,159.8L209.6,163.6L207.7,165.5L209.8,169.8L209.7,171L205.3,173.2L204.4,172.3L202.3,172.7L198.6,171.4L197,169.8L197.9,168.9L197.8,167.2L195.2,165.8L193.3,162.6L192.4,163.2L190.7,162.5L187.9,160.5L188.3,156L187.2,154.6L185.6,154.7L184.4,153.5L183.6,151.6L181.8,153.9L180.1,154L178.7,149.8L176.8,146.9L175.7,143.7L175.7,142.1L174.8,140L170.2,137.3L169.1,137.2L170.2,136L169.8,133.5L172.3,132.7L174.2,130.4L175.2,130.4L173.5,127.9L174.9,125.2L175.1,122.7L172.8,119.7L173.7,118.8L175.6,120L178.1,118.2L178.5,117.1L180.5,116.8L181.8,115L184,113.2L186.9,112.7L188.3,113.7L190.2,113.3L190.6,111.7L191.4,113.8L192.7,114.6L193.5,116.6L195,117.5L197.5,117.7L199.8,120L201,121.2L202.2,119.8L203.4,120.4L205.8,118.5L208.4,117.9L209.6,119.3L211.9,123.2L213.4,125.5L214.9,125.3L215.7,124.2L217.1,124.6L220.2,122.6L220.5,125.5L218.8,126.5L220.4,127.6L221.4,129.2L222.9,130L221.9,131.4L221.9,132.9L224.2,134.3L223.9,135.7L225.4,137.3L227.4,139.1L226,143.8L227.1,146L228.6,147.4L226.6,149L227.7,151L226.8,152.6L227.6,153.9L229.2,154.4L231.1,156.7L231.6,158.1L229.3,158.4L227.9,156.2L225.4,156.2L224.2,155.6L222,156.2L219.9,154.3L218.8,154.4Z"},{"id":"HR","cx":182.8,"cy":198.4,"d":"M198.7,205.8L197,205.7L194.2,206.7L194.2,209.1L192.7,210.5L192,212.2L192.7,213.2L194.9,212.3L196.6,213L198,215.2L199.4,213.6L201.1,212.8L204,215.9L203.9,219.3L203.5,221.9L204.7,223.8L204.5,225.1L202.5,226.6L201.1,226.7L200,227.8L195.6,227.3L194.4,230.8L192.8,229.1L193.7,226.9L193.5,223.7L194.2,220.7L192.1,219L191,220.5L189.1,221.8L188.7,223.3L186.3,224.1L186.4,222.9L182.2,219.9L183.1,221L182.3,223.3L181.2,222.2L179.4,223.6L179.6,225.6L180.6,227.1L179.7,227.8L177.9,226.9L175.9,226.7L175.2,225.1L176,225L176.6,222.4L176.4,221.1L177.5,219L174.5,215.5L170.4,212.8L169.5,211.1L168.4,210.8L167.7,206.2L166.8,204.3L167.8,203.4L166.2,201.6L165.3,201.5L165.6,197.3L164.5,196.8L162.6,197.3L159.6,198L159.1,196.8L157.4,196.9L157,195.2L155.4,194.3L154.3,195.2L150.9,195.1L150.5,193.2L151.2,191.6L150.3,190.9L151.1,187L148.6,187.1L148.7,185.6L150.1,184.5L149.5,183L151.7,183.6L152.7,182.2L154.7,181.9L156.8,182.8L158.1,184.5L160.3,185.3L161.7,185L162.6,187L161.2,188.7L163.7,191L164.5,188.1L166.6,185.8L168.8,187.2L171.3,185.6L172.4,185.5L175.5,187.4L177.4,187.1L178.3,185.7L180.4,185.1L179.6,183.3L181.1,179.8L184,178.6L185,179.6L187,179.6L188.1,178.6L186.7,176.6L189.5,174.8L190.2,172.6L193.2,172.7L193.4,168.8L191.6,167.2L191.8,165.7L192,164L190.7,162.5L192.4,163.2L193.3,162.6L195.2,165.8L197.8,167.2L197.9,168.9L197,169.8L198.6,171.4L202.3,172.7L204.4,172.3L205.4,173.7L205.5,175.2L203.1,178.3L198.9,183L198,185.8L197,186.9L197.5,188.3L196.7,189.5L197.2,192.6L197.1,195.4L197.6,196.5L197.4,199.3L197.8,202.1L199,204.5L198.7,205.8Z"},{"id":"JH","cx":351.5,"cy":311.9,"d":"M389.7,300L389.5,301.9L386,305.5L384.1,304.4L382.2,304.7L383.4,307.1L382.2,308L380.3,308.1L379.5,308.9L376.4,307.5L374.3,308.5L374.8,309.9L374.3,311.2L372.7,311.2L368.5,312.4L366.3,314.5L365.3,316.9L362.9,315.8L362.6,314L361.1,313.8L360.4,315.2L357.5,315.5L357.1,316.6L357.5,318.2L356.3,319.8L357.5,321.8L360.4,322.2L364.1,325.2L368.8,325.2L367.6,326.6L367.3,329.3L369.9,330.8L371.4,331.9L371.7,333.6L373.7,333.6L374.3,335.3L373.7,336.5L375.1,337L374.9,338.5L373,340.7L369.8,339L368.7,338.1L367.5,338.7L366.2,338.1L364.8,336.1L361.8,335.3L360.9,333.9L359,335.4L360,336.5L360.2,338.3L359.2,340.1L360.2,341.2L359.8,342.7L357.8,345.3L355.7,345.3L355,343.5L353.8,343.8L348.6,341.7L346.4,343.3L345.7,344.8L344.6,343.5L341.8,342.5L342.7,339.9L342.6,335.2L340.6,336.2L337.8,336L336.8,336.7L332.8,336.5L330.9,338L328.3,338.2L326.6,337.5L325,335.5L323.2,334.5L323.2,333.6L324.6,332.3L325.8,332.3L327.4,331.3L328.4,329.6L328.9,328.1L330.3,326.6L329.9,325.6L326.3,325.5L324.2,322.9L323.7,321.7L324.4,318.5L322.3,317.4L323.3,315.1L323.3,312.5L321.9,313.8L318.9,313L317.6,308.8L315.1,307.9L314.1,305.5L312.6,303.4L310.7,303.1L312.2,299.8L311.6,298.9L312,295.1L313.9,294.6L317.8,295L320.7,294.5L321.9,294.1L323.2,292.3L324.7,294.4L327.7,294.6L329,295.3L329.3,297.2L331.4,298.4L332.1,299.4L333.7,297.1L337.7,294.5L339.3,295.8L339.6,297.7L341.8,296.8L343,297.7L346.6,294.7L348.2,294L351.2,294.5L353.7,293.3L353.5,291.9L354.8,288.7L357.8,289.7L360.7,289.5L362,291.1L362.1,293L365.2,293.9L364.7,295.8L366.1,296.2L367.9,297.7L368.8,294.9L370.8,292.9L371.6,293.7L373.4,292.7L376.4,294.2L377.1,292.5L378.9,292.5L380,288L380.8,287.4L380.6,284.6L383.4,283.2L384,280.5L386.7,281.1L388.1,278.3L390.6,278.7L391,279.8L392.2,280L392.3,282.1L392.5,283.3L395.4,285.5L395.6,286.6L394.3,287.9L393.3,290.2L394.6,290.6L394.3,293.8L392.5,293.4L392.6,297.5L390.9,299.9L389.7,300Z"},{"id":"JK","cx":155.5,"cy":102.9,"d":"M165,86.7L165.7,89L167.3,90.1L169,90.9L170.7,91.8L174,95.8L176.9,95.3L177.3,96.9L179.6,99.8L181.3,101L181.4,103.2L182.1,104.7L185.7,105.9L190.6,111.7L190.2,113.3L188.3,113.7L186.9,112.7L184,113.2L181.8,115L180.5,116.8L178.5,117.1L178.1,118.2L175.6,120L173.7,118.8L172.8,119.7L175.1,122.7L174.9,125.2L173.5,127.9L171.5,129.2L170.7,130.5L169.1,130.8L167.5,132.3L164.4,131.5L161.9,129.9L160.1,129L157.2,129.3L156.1,127.7L152.3,128.3L151.5,125.7L151.9,121.9L149.2,122.8L148,121.9L146.8,122.6L143.1,119.8L140.9,119.2L139,117.5L136.7,117.1L134.1,115.3L133,115.3L133.5,112.7L131.9,109.8L132.9,104.7L131.8,103.6L132.5,101.6L131.8,100.2L132.3,97.8L131.1,95.6L130.5,92.1L130.5,90.4L128.6,87L129.7,82.6L132.8,82.3L135.2,77.8L139.2,76.6L141.2,74.4L141,72L142.5,70.9L144.4,72.2L146.8,71.8L148.7,70.6L150.6,72.8L150.2,75.9L148.2,76.3L147.4,77.6L145.7,77.8L150.1,78.2L153.2,80.4L156.8,80.6L158.5,81.4L160.6,80.9L162.5,81.4L164.7,83.6L164,85.7L165,86.7Z"},{"id":"KA","cx":179.5,"cy":485.4,"d":"M200.1,453.5L202.4,454.3L203.7,453.9L205.7,454.7L203.9,457L204.2,462.6L199.3,461.9L196.1,463L195.3,464.4L196.3,467.7L195.4,468.2L195.4,472L195.9,474L197.5,474.7L197.1,476L197.6,477.6L196.8,479.6L194.5,480L191.1,478.5L190.4,480.5L192.4,480.9L191.8,484.2L190.7,486.3L190.5,487.8L191.2,489.2L193,489.9L192.7,492.6L194.9,494.8L196.9,494.9L197.3,492.8L201.5,494L202.3,492.8L203.6,493.7L204,496.2L202,495.9L201.9,498.9L202.7,500.2L202.1,501L200.7,498.6L198,499L195.3,498L194.8,495.5L192.8,496L193.8,497.4L193.5,498.6L195.5,500.5L194.4,502.5L196,504L197.7,502.8L198.1,501.7L200.8,502.3L202.7,502.1L203.4,503.7L203.1,505.2L206.2,503.6L209.1,502.6L209.7,500.8L212.5,500L213.1,501.6L215.2,501.8L215.4,503.2L215.3,504.6L216.8,506.2L216.7,507.3L219.1,506.8L220.4,507L220,508.4L219.8,511.2L221.2,512.2L223.8,512.8L222.5,516.9L221.6,518.5L219.6,519.2L218.8,520.7L217.7,520.7L217.3,522.5L215.5,522.1L214.1,520.8L212.7,521.1L211.8,520.1L210.6,520.5L209.3,522.7L208.3,524.2L205.8,524.3L205.6,527.2L206.4,527.6L206,529.9L204.9,531.3L203.4,532.2L204,533.1L206,532.9L208.4,533.9L209,534.7L207.7,536.1L207.2,537.7L203.8,537.8L202.6,541.1L200.1,540.4L196.8,541L195,540.3L193.1,540.6L191.8,543.2L192,544.4L190.3,543.9L186.7,543.9L185.8,542.3L184.1,542.9L184,541.3L182.3,541.4L180.3,539.4L178.5,539.5L178.5,537.2L176.5,538.1L175.3,537.9L174.1,537.7L172.7,535.7L169.8,534L168.7,533.8L167,531.3L165.7,531.3L165.9,529.8L164.8,529.1L165.8,527.4L163.3,527L160.2,524L157.8,523L155.8,522.6L154.9,520.9L154.1,516.7L153,512.1L152.1,506.1L150.5,500.6L149.3,499.4L148.4,495.6L147,491.3L146.3,489.6L144.8,487.3L144.7,485.6L142,484.3L141.4,482.2L143.5,481.7L145.3,479.5L144.8,478.4L145.6,476.7L144.6,475.7L145.8,474.9L145.7,473.3L144.4,470.9L144.2,467.6L142,467.9L142.1,466.6L143.7,465.4L146.2,465.8L146.9,463.1L148.3,460.5L146.6,459.8L148.6,458.4L148.6,456.5L146.7,456.3L145.6,455L145.9,452.6L145.6,450.7L149.8,449.1L150.3,450.7L151.4,450.1L152.6,447.6L155.4,446.5L156.7,446.5L156.4,444.8L159.8,443.1L161.5,445.2L163,444.8L163.3,443L164.4,443L166.7,442.4L167.8,442.7L170.3,442.6L170.5,439.9L169.6,438.8L170.2,436.9L169.2,436.3L168.7,434.8L169.7,433L173,435L174.5,434.5L175.2,436L177.8,435.7L180.7,435.2L183.5,436.1L183.3,433.8L182.5,433.1L182.5,430.7L184.3,429.8L185.4,429.5L186,427.6L188.5,428.4L189.5,427.2L190.9,426.3L190,424.9L193.3,424.6L193.1,422.8L193.9,422.2L193.3,420.7L193.9,419.3L196,420L199.3,415.8L199.6,414.8L200.6,414.4L202.3,415.4L202.3,417.1L203.3,417.9L204.9,417.3L205.8,417.6L205.1,419.2L205.7,421.2L204.8,421.9L206.8,423.6L205.5,424.7L204.6,427.2L203.1,428.8L202.9,430.9L203.8,431.3L207.3,432.4L204.2,433.9L203.6,435.4L201.7,437.9L201.5,439.1L203.3,440.1L203.9,441.3L203.3,443L203.2,444.4L203.5,446.2L202.6,447.5L203.1,449.5L202.4,451.4L199.2,452.2L200.1,453.5Z"},{"id":"KL","cx":184,"cy":565.7,"d":"M184.1,542.9L183.4,544.3L180.8,545.7L184.9,548.2L186.5,548.8L186,550.4L184.6,551.7L188,551.9L189.4,551L189.2,552.4L190.3,554L188.5,556.6L191.7,557.9L193.1,559.5L191.8,563L191.4,566.3L191.7,567.8L192.8,569.3L194.5,570L195.7,569.2L196.4,568.3L198.1,567.5L200.1,569.8L199.7,571.9L199.6,573.6L198.7,576.4L199.3,577.9L197.8,581.3L199.7,582.1L200.6,581.5L202.2,582.9L201,584.9L199.9,587.2L199.7,589.8L198.5,591.4L197.5,592.5L198.3,594.1L199.5,594.9L198.4,596.9L199.7,600.5L199.6,601.8L196.6,605.8L194,603.4L189.3,597.5L186.5,594.5L185.2,590.4L182.9,585.5L182.3,583.7L181.6,578L179.5,570.7L180.4,570.5L179.4,570.7L178.3,567L175.7,561.3L174.8,559.4L173.3,553.2L170.9,547.6L169.5,546.6L168.3,542.4L165.2,539.5L162.7,536.6L161.8,536.7L161.2,535.1L158.9,529.5L155.8,522.6L157.8,523L160.2,524L163.3,527L165.8,527.4L164.8,529.1L165.9,529.8L165.7,531.3L167,531.3L168.7,533.8L169.8,534L172.7,535.7L174.1,537.7L175.3,537.9L176.5,538.1L178.5,537.2L178.5,539.5L180.3,539.4L182.3,541.4L184,541.3L184.1,542.9Z"},{"id":"LA","cx":190.5,"cy":73.9,"d":"M165.2,87.3L164,85.7L164.7,83.6L162.5,81.4L160.6,80.9L158.5,81.4L156.8,80.6L153.2,80.4L150.8,78.9L145.7,77.8L147.4,77.6L148.2,76.3L150.2,75.9L150.6,72.8L148.7,70.6L146.8,71.8L144.4,72.2L142.5,70.9L136.1,67.6L134.9,68.2L134.3,65L136,62.7L135.9,61.3L133.1,60.2L129,60.4L124,56.9L124.3,54.2L123.1,53.2L120.2,54.1L119.7,53.2L115.8,54.3L113,52.4L114.1,50L112.9,48.9L114.1,44.6L117.5,43.5L119.4,41.8L119.3,40.5L121.3,40.2L123.6,36.7L123.8,34.9L127.2,34.5L129.6,33.6L134.3,35L136.3,34.3L137.3,32.6L134.8,31.6L134.1,29.8L137.6,30.2L140.8,32.2L142.4,31.5L142.9,30L144.6,30.4L147.7,28L149.6,28.1L150.6,26.8L152.8,26L153.3,27.3L155.2,27.3L156.7,29.9L158.5,28.3L159.9,29.1L161.9,27L164.4,26.6L164.6,28.2L165.9,28.7L166.8,32.1L169.4,33.3L171.8,37.2L175,39.2L177.9,39.8L181.1,42.7L182.9,42.4L184.4,43.6L185.3,45.8L187.4,46.8L189.6,48.7L191.1,49.5L189.7,51.6L191.3,54.1L193.6,55.4L196.9,55.2L197.8,56.6L202.7,58.4L203.3,60.2L202.7,61.5L206,62.6L208,62.4L209.8,61.6L211.2,62.6L212.5,60.2L213.8,59.9L215.6,61L216.7,58L218.1,56.8L220.1,56.5L220.8,55.4L222.6,55.9L225.3,53.8L228.2,53.8L230.7,53L231.8,54L233.8,54.3L235,53.1L235.3,51L238.3,50.7L239.1,52.9L247.4,55.5L249.7,54.2L251.7,57.8L255,59.4L255.7,62.5L253.8,68.1L253,69.3L252.9,73L251,76.9L251,79.4L248.7,80.2L247.1,80L245.6,81.4L245.9,84.5L242.3,84.2L240.7,84.8L242.2,89L240.7,90.7L240.5,92.3L237.9,94.5L235,94.1L233.9,94.7L231.8,94.1L229.7,95.8L231.4,99.6L232.3,100.5L233.4,103.7L231.2,103.8L229.8,104.7L230.2,107.8L231.2,110L233.4,110.9L235.8,110.7L239.7,111.6L238.3,115.4L239.1,118.1L241.8,121.9L242.9,122.9L239.6,127.4L237.2,126.1L235,128.5L233.9,128.6L233.5,130.7L232,130.6L231.1,131.7L228.8,129.4L227.3,126.9L227,124.8L225.2,124.8L221.5,126.4L220.4,127.6L218.8,126.5L220.5,125.5L220.2,122.6L217.1,124.6L215.7,124.2L214.9,125.3L213.4,125.5L211.6,124L209.6,119.3L208.4,117.9L205.8,118.5L203.4,120.4L202.2,119.8L201,121.2L199.8,120L197.5,117.7L195,117.5L193.5,116.6L192.7,114.6L191.4,113.8L190.6,111.7L185.7,105.9L182.1,104.7L181.4,103.2L181.3,101L179.6,99.8L177.3,96.9L176.9,95.3L174,95.8L170.7,91.8L169,90.9L167.3,90.1L165.7,89L165.2,87.3Z"},{"id":"LD","cx":122.7,"cy":606,"d":"M122.5,606.4L122.9,605.4L122.7,606.2ZM117.4,552L117.7,550.6L117.4,552Z"},{"id":"MH","cx":178.6,"cy":394.5,"d":"M246.2,392.4L245,391.8L240,393.9L238.1,392.5L236,392.1L234.9,394.7L233.2,393.3L230.3,393L230.6,390.9L228.9,390.3L228.5,388.8L223.6,387.7L221,387.8L220.1,386.5L218.7,385.9L219.8,388.5L219.4,389.8L218.1,390.2L218.7,391.9L218.8,394.3L217,395.3L216.6,397.5L216.3,399L213.9,398.4L212.1,397L210.6,397.7L210.5,400.1L209.4,402.2L210.2,405.4L212.2,406.7L210.2,407.4L209.2,409.8L208.2,410.1L208.3,412.2L205.7,412.4L205.5,414.3L204.4,415.8L204.9,417.3L203.3,417.9L202.3,417.1L202.3,415.4L200.6,414.4L199.6,414.8L199.3,415.8L196,420L193.9,419.3L193.3,420.7L193.9,422.2L193.1,422.8L193.3,424.6L190.7,425.3L190.9,426.3L189.5,427.2L189,429.1L186,427.6L185.4,429.5L184.3,429.8L182.5,430.7L182.5,433.1L183.3,433.8L183.5,436.1L180.7,435.2L177.8,435.7L175.2,436L174.5,434.5L173,435L169.7,433L168.7,434.8L169.2,436.3L170.2,436.9L169.6,438.8L170.5,439.9L170.3,442.6L167.8,442.7L166.7,442.4L164.4,443L163.3,443L163,444.8L161.5,445.2L159.8,443.1L156.4,444.8L156.7,446.5L155.4,446.5L152.6,447.6L151.4,450.1L150.3,450.7L149.8,449.1L145.6,450.7L145.9,452.6L145.6,455L146.7,456.3L148.6,456.5L148.6,458.4L146.6,459.8L148.3,460.5L146.9,463.1L146.2,465.8L144.2,466.1L142.1,466.6L142,467.9L139.7,468.7L138.7,466.2L137.5,466L134,466.4L132.3,463L130.9,462.5L129.1,456.1L128.3,454.3L127.9,451.1L127.9,449.5L127.1,447.3L127.3,445.9L126.6,444.2L127,442.4L126.8,439.9L125.6,437.1L126,436L124.9,434.8L124.8,431L122.3,423.3L121,420.5L120.9,418.3L122,417.8L119.9,416.1L119.6,414L120.3,412.5L118.9,409.4L119.1,407.5L118.5,406.3L117.9,405.5L118.6,402.7L117.6,401.1L117.5,398.5L117.8,397.7L116.3,393.2L116.3,391.1L115.2,387.4L115.4,385.5L116.6,384.8L116.2,382.8L117.4,381.6L119.2,379.8L120.8,380.1L120.9,381.7L124,382.5L125.4,381.8L127,380.1L129.1,380.2L128.9,376.7L130.1,374.5L130.2,372.8L129,372L130.2,370.1L132.8,372L133.5,373.2L135.2,373.2L136.9,372.1L137.5,369.9L138.3,370L138.8,367.8L137.8,365.9L137.1,364.7L136.2,364.1L135,363.1L133.7,361.6L136.4,361.2L136.6,359.3L138.8,358.7L139.1,356.9L140.7,355.9L143.7,355.5L145.7,354.8L144.9,353.6L142.8,353.5L139.5,354.4L136.8,354.4L136.4,352L137.6,350.6L136.6,349.7L136.5,348.1L138.7,347.5L142.5,345.9L145,346.2L147.7,344.4L148.1,345.7L149.4,346.7L149.1,350.4L150.5,351.6L154,352.6L155.6,352.2L159.1,353.5L160.1,355.5L162,356.6L165.2,357.2L169.3,357L176.2,357.4L178.2,357.4L179.4,359.6L179.5,363.1L183.5,363.2L185.2,361.8L185.4,360.9L187.9,361L188.6,359.1L187.9,358.1L190.8,355.5L190.8,353.7L192.1,352.6L193,352.9L194.7,351L195.5,350.9L198.6,351.1L199.9,349.7L203.6,349.5L204.7,350.8L205.3,354.3L203.1,353.8L203.7,357.3L205.1,356.8L209.5,356.6L211,357.1L213.6,356.4L216.3,354.8L217.2,353.8L219.4,353.1L220.8,353.4L221,354.9L222.5,354.2L223.8,355.1L229.6,354.8L229.9,353L231,352.5L232.8,352.8L235.5,351.9L235.7,350.5L238.6,351.4L240.5,351.4L240.7,352.9L241.3,354L245,352.8L248.2,354.3L250.9,353.7L252,352.6L254.7,352.5L256.6,354.3L257.5,356L259.4,356.9L261.1,358.3L261,360.2L258.2,361.2L257.8,362.7L258.2,366L259.7,365.9L260,368.1L260.3,371.1L259.3,372.9L261.1,372.8L260.6,376.5L261.2,377.7L257,379.4L257.6,381.6L259,381.4L259.7,382.2L259.4,385.4L258.3,387.6L259.7,387.7L260.1,388.9L262,390L262.8,391.7L266.1,393.5L265.3,396.6L263.5,398.1L261,397.6L260.3,395.9L258.6,397.1L256.9,400L255.8,400.8L255.8,402.3L254.7,404.8L256.1,406.6L254.8,408.2L254.8,409.1L251.9,409.8L250.1,408.1L248.1,407L249,406.2L248.6,403L247.1,401.7L248.4,400.6L249.3,395.9L248.7,394.5L247.3,393.7L246.2,392.4Z"},{"id":"ML","cx":456.3,"cy":274.1,"d":"M473.2,282.5L471,281.3L469.9,281.2L464.9,281.5L463,282.5L462.3,281.5L460.3,282.3L458.2,281.5L457.7,280.3L455.8,281L452.7,280.9L450.7,281.5L448.6,281.8L447.2,281.3L445.6,281.8L442.3,281.6L441.1,282.1L439,281.1L437.2,280.9L435,280.5L432.4,279L429.9,279L429.5,277.2L430.5,275.4L430.7,273.9L433.3,272.7L431.1,270.3L434,266.5L435.2,265.6L436.3,265.9L440.9,264.9L444.5,266.4L446.1,265.6L450.3,265.8L451.7,267L451.4,268.3L453.9,267.8L455.3,270.4L457.4,268L459.4,268L461.9,264L464.5,265.4L464.5,264L466.4,262.3L467.1,263.9L472,263.8L474.6,263.4L472.6,265.3L473.3,266.6L472.3,268.5L472.3,271.4L473.7,270.5L477.7,270.4L478.8,272.5L480.3,273.9L481.7,273.4L480,275.6L481.5,276.2L484.1,279.3L483.2,280.8L481.7,281.5L480.9,282.7L479.4,283L478.4,282.8L477.3,284.4L473.2,282.5Z"},{"id":"MN","cx":503.8,"cy":290.4,"d":"M518.1,282.7L519.7,282.7L519.8,284.3L518.8,287.3L517.8,288.3L517.7,289.9L516.2,290.9L516,292.3L513.1,295.2L513.6,296.4L511.5,300.5L510.8,302.9L510.5,304.4L509.3,306.6L509.1,308.2L506.5,306.6L504.2,306.1L502.7,306.6L501.4,305L499.3,304.9L497.1,306.3L495.5,303.7L492.5,304.7L491.7,304.2L487.4,302.8L488.3,300.4L488,296.9L488.8,294.2L489.4,290.9L489.9,288.8L491.1,289.1L492.4,286.8L492.4,285.6L494.2,282.5L494.8,280.1L496.5,278.8L497.1,280.1L499,281L500.1,278.8L502.6,275.6L501.9,274.1L505,273.7L506.3,273.5L508.2,274.5L509.7,273.9L510,275L512.1,274.8L513.8,274.2L515.1,272.8L516.3,273.3L516.3,274.8L518.6,276L516.7,280.7L518.1,282.7Z"},{"id":"MP","cx":218.5,"cy":314,"d":"M169.3,357L165.2,357.2L162,356.6L160.1,355.5L159.1,353.5L155.6,352.2L154,352.6L150.5,351.6L149.1,350.4L149.4,346.7L148.1,345.7L147.7,344.4L145,346.2L142.5,345.9L141.6,344.6L142.1,343L142.1,340.8L140.8,339L141.1,337.9L143.3,338.6L143.8,336.2L142,336.7L140.9,334.1L142.6,334.6L144.7,332.2L146.8,332.4L147.2,330.5L148.3,328.8L148.3,327L147,327.2L145.7,323.9L146.9,322.9L149.1,323.4L153.3,320.7L149.5,318.7L150.3,316.8L154,314.3L155.3,314.1L156.7,311.8L157.1,309.9L156.4,307.7L157.7,304.3L155.9,301.7L156.5,300.9L155.7,300.3L153.6,300.3L154.1,298.3L155.5,296.6L154.8,295.7L152.6,295.5L154.2,293.4L154,291.9L154.6,290.3L156.1,292.4L158,291.2L157.7,289.8L155.6,289.1L155,287L156.4,286.4L157.4,287.9L158.8,288.1L160.3,287.5L160.2,285.7L161.7,284.3L164.6,284.6L164.3,286L161.5,290.1L166.5,291.5L168.2,291L169.3,291.4L172.5,289.8L173.2,291.7L175,294.2L174.7,296.3L172.5,296.1L171.5,297.2L173,300.2L171.9,302.3L173.5,304L171,305.8L167.7,304.7L166.6,306.8L168.5,308L168.8,309.2L170.8,310.2L172.7,307.8L175.3,307.2L177.2,303.8L178.8,303.4L178.6,301.3L180.4,301L182.4,300.2L185.7,301.1L186.9,301L188.3,299.7L188.8,301.3L191.2,302.8L192.6,302.5L193.4,300.9L192.3,299.7L191.7,298L191.9,296.4L191.4,294.4L194.4,295.9L196.1,294L195.4,290.9L193.8,289.9L192.1,290.2L191.2,288.9L193.9,287.7L192.2,285.8L192.5,284.2L194.8,283.5L196.4,283.9L198,282.8L199.7,282.7L200.5,283.4L202,282.6L202.3,280.5L201.5,276.7L200.5,276.3L199.1,277.4L198.9,278.6L196.3,278.2L193.8,279.3L192.1,278.3L190.4,278.6L188.7,278L187.3,276.7L185.9,274.3L185.7,271.4L186.5,268L188.2,266.6L189.6,266.7L190.9,265.9L192.1,264.1L193,262.8L194.7,262.1L197,260.4L199.7,259.3L201.6,257.3L202.8,256.5L204.6,256.3L208.4,253.7L209.8,253.5L211.3,251.3L213.1,250.5L214.7,250.9L215.2,248.5L217.2,247.7L219.7,246.9L220.3,248L223.1,249.1L227.4,249L229.1,250.5L231.5,251L231.2,252.9L233.9,255.7L233.9,257.8L231.3,260.7L231.6,263L230.5,264.2L230.3,265.7L229.3,266.5L227.1,270.4L228,272.5L226.2,272.8L225.2,273.7L221.4,273.4L220.8,274.2L220.7,275.4L219.6,275.9L219.4,278.4L220.2,280.8L221.3,282.6L220,283L219.4,284.8L216.2,287.5L218.1,291.8L218,296.1L219.9,297.6L219.1,298.6L220.2,299.9L222.3,297.3L223.8,298.1L226,300.6L227.9,301.6L230.9,298.2L231.3,296.8L229.9,295.9L230.6,294.2L229.3,292.3L226.9,293.1L227.4,291L227.2,287.9L225.5,287.1L224.7,285.9L224.8,283.6L223.3,280.7L222.5,279.4L225.2,277.3L227.3,277.9L226.5,275.8L229.3,274.6L230.4,275.1L229.2,277.2L230.7,278.1L229,281.3L230.1,280.8L232.6,280.5L233.8,282.8L235.9,282.7L237.3,282L236.5,280.1L236.5,278.5L237.9,278.3L239.4,279.9L238.6,281.6L238.9,282.8L240.4,283.4L241.9,281.5L243.8,282.6L245.1,282.2L246.8,283L247.1,281.1L250.3,278.1L251.6,277.9L253.8,277L255.5,277.2L255.4,279.2L257.1,280.1L257.6,281.5L256.2,282.5L255.1,283.8L256,284.8L257.1,283.6L258.5,285.5L258.9,284.2L260.6,283.2L262.8,283.7L263,282.6L265.2,281.3L265.8,283.7L265,284.4L265.5,286.5L267.1,285.7L268.7,286L270.3,287L272.9,283.9L273.1,281.7L275.2,282.4L277.2,282L278,281.2L279.5,281.8L280.3,283.8L282.6,284.9L284.4,285.3L285.3,288.1L288.1,288.7L290.3,289.2L291.8,292.9L294,293.2L294,292.1L296,291.6L298.6,291.1L299.3,292.3L300.5,292.3L301,293.6L300,295.2L299.4,297.5L300.5,297.7L300,301.8L298.6,302.6L301.3,305.9L299.1,306.8L298,308.4L295.5,309.5L291.1,308.7L290.2,308.1L287.9,308.8L286.5,307.9L284.9,307.7L282.9,309L281.4,308.4L280.3,306.7L279.1,307.5L279.2,308.4L280.8,310.7L279.3,311.9L279.2,314.9L281.9,314.2L283.1,314.9L284.9,314.5L286.1,316.9L288.3,317.2L290,318.9L288.6,323L285.3,323.6L285.5,325.5L283.8,327.3L282.3,327.6L282.6,329.8L281.5,331.6L279.9,332.8L279.5,334.3L276.8,335.3L274,334.6L272.6,335.9L271.6,335.2L270.1,336.3L270.2,339.2L268.9,340.2L268.1,343.8L266.4,342.8L265,347L265.2,348.2L264.7,349.6L263.6,349.6L262.8,351.6L263.2,355.4L261.8,358.1L259.4,356.9L257.5,356L256.6,354.3L254.7,352.5L252,352.6L250.9,353.7L248.2,354.3L245,352.8L241.3,354L240.7,352.9L240.5,351.4L238.6,351.4L235.7,350.5L235.5,351.9L232.8,352.8L231,352.5L229.9,353L229.6,354.8L223.8,355.1L222.5,354.2L221,354.9L220.8,353.4L219.4,353.1L217.2,353.8L216.3,354.8L213.6,356.4L211,357.1L209.5,356.6L205.1,356.8L203.7,357.3L203.1,353.8L205.3,354.3L204.7,350.8L203.6,349.5L199.9,349.7L198.6,351.1L195.9,350.6L194.9,351.3L193,352.9L192.1,352.6L190.8,353.7L190.8,355.5L187.9,358.1L188.6,359.1L187.9,361L185.4,360.9L185.2,361.8L183.5,363.2L179.5,363.1L179.4,359.6L178.2,357.4L176.2,357.4L169.3,357Z"},{"id":"MZ","cx":484.8,"cy":318.8,"d":"M490.1,325L490.5,326.6L489.6,329.4L489.6,330.9L490.5,333.4L490.3,335.6L491.3,336.5L491.5,339.5L490.8,341.4L488.8,341L487.9,343.9L486.7,344.6L485.2,343.7L482.5,342L482.2,344.2L480.5,344.7L480.6,342.5L480.2,338.6L478.9,330.3L477.8,327.6L476.3,326.4L476.7,324L475.9,320.4L476.9,319.8L476.2,318.7L474.5,312.3L474.4,310.6L474.3,308.9L475.5,306.9L475.3,304.1L475.6,301.5L474.9,300.2L477.3,300.1L477.5,302.1L479.3,301.6L479.6,300.2L480.8,300L481,298.5L482.2,298.1L483.5,294.9L484.2,296.7L486,297.3L488,296.9L488.3,300.4L487.4,302.8L491.7,304.2L492.5,304.7L495.1,306.6L495.7,312.2L495.6,314.6L495.2,317.4L494.4,318.5L495,320.7L494.4,323.7L493.4,325L491.4,324L490.1,325Z"},{"id":"NL","cx":514.7,"cy":263.5,"d":"M524.8,267L525.2,270L523.3,271.5L522.4,273.1L521,275L518.6,276L516.3,274.8L516.3,273.3L515.1,272.8L513.8,274.2L512.1,274.8L510,275L509.7,273.9L508.2,274.5L506.3,273.5L505,273.7L501.9,274.1L502.6,275.6L500.1,278.8L499,281L497.1,280.1L496.5,278.8L496.2,276.2L493.9,274L495.7,272.2L497.3,271.3L497.8,270.2L500.7,267.7L500.3,266.7L502.1,265.4L502.1,267.8L504,267.9L505.8,266.4L505.4,265.4L506.2,261.2L508.1,258.2L509.2,257.6L509.6,255.4L511.4,253.3L511.9,255.3L513.5,253.8L513.6,252.2L516.9,249.9L519.7,249.4L520.7,248.4L522.1,246.1L523.1,245.3L524.2,246.1L526.4,245L528.1,243.5L528.7,245.8L528.2,247.4L528.8,250.8L525.6,255.5L526.8,257.6L526.6,262.5L527.9,263.2L526.8,265L524.8,267Z"},{"id":"OD","cx":331,"cy":374,"d":"M353.8,343.8L355,343.5L355.7,345.3L357.8,345.3L359.8,342.7L360.2,341.2L359.2,340.1L360.2,338.3L360,336.5L359,335.4L360.9,333.9L361.8,335.3L364.8,336.1L366.2,338.1L367.5,338.7L368.7,338.1L369.8,339L373,340.7L375,343L377.3,343.3L378.5,344.2L378,346.7L379.8,347.6L380,346.4L382.4,345.7L382.5,347.8L383.1,348.8L386.1,349.5L386.8,352.6L385.4,353.9L382,354.1L380.7,354.6L377,357.6L375.4,360.5L375.3,362.8L377.5,367.4L377.4,368.7L375.5,368.9L374.4,369.8L375.4,369.1L378.4,369.1L379,370.2L374.1,373.8L373.1,375.2L373.9,377.6L372.1,379L369.4,380.7L366.4,384.6L363.8,386.1L357.5,387.9L353.8,389.2L347.8,392.2L344.5,394.5L342.8,396.4L341,397.5L337.9,400.6L337,402.1L335.9,401.3L334.4,402L333.8,403.2L332.4,402.7L330.7,404.6L328.8,407.7L327.1,407.5L324.6,408.3L323.7,407.2L321,407.2L319.2,403.3L318.4,403.8L318.5,405.4L316.8,401.7L315.8,401.8L313.5,403L313.1,404.5L311.1,403.3L310.5,404.1L312.3,406.1L308.4,408.4L307.2,407.8L304.7,411.2L305.5,412.4L305,414.1L306.1,415.2L304.1,416L302.7,415.6L301.2,414.2L300.5,416.4L297.1,417.6L297.5,415.9L295.3,412.7L294.2,413.6L293,414.8L293.4,415.9L292.1,419.4L292.2,422.1L291,423.1L289.4,421.9L287,421.6L286,422.7L282.9,423.8L281.2,425.3L279.4,426.3L275.3,426.5L275.4,425L276.9,423.4L276.9,422L277.7,420L277.8,418.3L280.1,416.3L281.8,416.1L282.2,414.9L284.7,412L284.5,410.2L288,408.7L289.3,407.7L289.6,405.5L290.9,405.2L290.1,401.3L289.3,399.7L289.8,395.3L288.7,395.3L288.2,393.6L286.9,393.8L287.5,391.4L287.6,388.3L286.1,388L285.8,386.9L284,386.1L283.5,385.1L284.1,383.2L285.4,382.2L286.7,383.2L287.7,383.1L289.8,384.5L291.3,384.7L292.7,387.4L294.5,386L296.1,386.6L297.3,388.6L299.1,387.5L299.5,384.4L293.7,383.1L293.4,381.4L294.1,380.2L293.7,377.6L294.4,375.7L292.5,373.2L293.3,371.8L292.8,370.5L292.6,367.1L294.8,368.1L295.3,366.4L296.6,365.7L298.1,362.9L298.1,361.6L304.1,361.2L306.1,362.5L308.2,361.9L309.6,357.2L311.9,357.9L312,356.7L310.9,354.8L311.7,352.4L313.6,352L313.1,350.9L315.5,348.4L314.6,345.6L314.5,344.1L316.2,340.9L319.4,339.1L320.5,338.2L323.2,337.6L323.9,335.7L323.2,334.5L325,335.5L326.6,337.5L328.3,338.2L330.9,338L332.8,336.5L336.8,336.7L337.8,336L340.6,336.2L342.6,335.2L342.7,339.9L341.8,342.5L344.6,343.5L345.7,344.8L346.4,343.3L348.6,341.7L353.8,343.8Z"},{"id":"PB","cx":165.8,"cy":163.7,"d":"M173.5,127.9L175.2,130.4L174.2,130.4L172.3,132.7L169.8,133.5L170.2,136L169.2,137L170.2,137.3L174.8,140L175.7,142.1L175.7,143.7L176.8,146.9L178.7,149.8L180.1,154L181.8,153.9L183.6,151.6L184.4,153.5L185.6,154.7L187.2,154.6L188.3,156L187.9,160.5L189.9,161.8L192,164L191.8,165.7L189.5,165.6L190,167L191.6,167.2L193.4,168.8L193.1,172L190.2,172.6L189.5,174.8L186.7,176.6L188.2,178.5L187,179.6L185,179.6L184,178.6L181.1,179.8L179.6,183.3L180.4,185.1L178.3,185.7L177.4,187.1L175.5,187.4L172.4,185.5L171.3,185.6L168.8,187.2L166.6,185.8L164.5,188.1L163.7,191L161.2,188.7L162.6,187L161.7,185L160.3,185.3L158.1,184.5L156.8,182.8L154.7,181.9L152.7,182.2L151.7,183.6L149.5,183L148,182.8L145.3,182.7L137.9,182.3L138.1,180.7L139.4,179.2L139.2,177.6L139.1,176L137.6,174.1L139.2,172.7L139.2,171.4L143.8,167.1L146.5,162.7L150.8,159.6L152.8,158.9L152.5,157.7L149.2,157.6L149.9,152.6L151.8,150.7L151,149.8L149,144.6L150.1,144.2L150.3,142.4L152,140.6L154.6,139.8L156.5,138L158.4,138.2L160.4,137.2L161.3,137.5L165.1,135L165.1,133.1L164.4,131.5L167.5,132.3L169.1,130.8L170.7,130.5L171.5,129.2L173.5,127.9Z"},{"id":"PY","cx":246.1,"cy":556.7,"d":"M244,539L245.8,537.6L246.8,537.6L246.2,539.7L244,539ZM244.7,556.8L245.1,555.6L247,555.7L247,558.7L246.4,557.7L244.7,556.8ZM289.8,447.2L291.3,447.5L290,447.5Z"},{"id":"RJ","cx":137.1,"cy":252.2,"d":"M175.2,225.1L175.9,226.7L177.9,226.9L179.7,227.8L180.6,227.1L179.6,225.6L179.4,223.6L181.2,222.2L182.3,223.3L183.1,221L182.2,219.9L186.4,222.9L186.3,224.1L188.7,223.3L189.1,221.8L191,220.5L192.1,219L194.2,220.7L193.5,223.7L193.7,226.9L192.8,229.1L194.4,230.8L195.6,227.3L200,227.8L201.2,230.8L201,233.4L202.8,234.9L206.6,239.3L206.8,240.7L204.9,242L206.9,244.8L203.7,246.3L202.1,247.7L203.1,249.5L204.4,248L208,246.8L208.7,245.6L212.9,246.6L215.1,246.4L215.8,245.3L218.1,245.9L217.2,247.7L215.2,248.5L214.7,250.9L213.1,250.5L211.3,251.3L209.8,253.5L208.4,253.7L204.6,256.3L202.8,256.5L201.6,257.3L199.7,259.3L197,260.4L194.7,262.1L193,262.8L192.1,264.1L190.9,265.9L189.6,266.7L188.2,266.6L186.5,268L185.7,271.4L185.9,274.3L187.3,276.7L188.7,278L190.4,278.6L192.1,278.3L193.8,279.3L196.3,278.2L198.9,278.6L199.1,277.4L200.5,276.3L201.5,276.7L202.3,280.5L202,282.6L200.5,283.4L199.7,282.7L198,282.8L196.4,283.9L194.8,283.5L192.5,284.2L192.2,285.8L193.9,287.7L191.2,288.9L192.1,290.2L193.8,289.9L195.4,290.9L196.1,294L194.4,295.9L192.2,294.1L191.9,296.4L191.7,298L192.3,299.7L193.4,300.9L192.6,302.5L191.2,302.8L188.8,301.3L188.3,299.7L186.9,301L185.7,301.1L182.4,300.2L180.4,301L178.6,301.3L178.8,303.4L177.2,303.8L175.3,307.2L172.7,307.8L170.8,310.2L168.8,309.2L168.5,308L166.6,306.8L167.7,304.7L171,305.8L173.5,304L171.9,302.3L173,300.2L171.5,297.2L172.5,296.1L174.7,296.3L175,294.2L173.2,291.7L172.5,289.8L169.3,291.4L168.2,291L166.5,291.5L161.5,290.1L164.3,286L164.6,284.6L161.7,284.3L160.2,285.7L160.3,287.5L158.8,288.1L157.4,287.9L156.4,286.4L155,287L155.6,289.1L157.7,289.8L158,291.2L156.1,292.4L154.6,290.3L154,291.9L154.2,293.4L152.6,295.5L154.8,295.7L155.5,296.6L154.1,298.3L153.6,300.3L155.7,300.3L156.5,300.9L155.9,301.7L157.7,304.3L156.4,307.7L157.1,309.9L156.7,311.8L155.3,314.1L154,314.3L150.3,316.8L149.5,318.7L153.3,320.7L149.1,323.4L146.9,322.9L145.7,323.9L144.4,321.5L142.1,321.6L142.4,319.8L139.5,318.4L137.8,318.4L136.7,316.6L135.3,316.1L133,316.2L133.5,312.7L132,312.1L131.1,313L130.2,311.1L128.3,308.9L128.4,307.1L128.9,304.3L127.3,304.1L126,305.1L125.4,303.6L123.8,302.6L122.7,301.3L124.3,298L122.9,297.2L123.1,295.1L121.5,295.5L120.8,297.9L116.5,297.8L115.7,295.8L112.7,295.1L112.3,296.8L109.7,293.8L109.3,292.4L106.2,292.7L104.3,290.8L101.7,291.6L99.4,291.6L96.9,292.3L96,291.6L93.6,291.5L91.8,292.6L90.1,292.8L88.3,292.1L86.9,291.6L83.7,286.2L82.8,282L80.3,279.4L78.7,277L78.9,271.3L77.7,270.5L76.3,271.2L73.6,271.4L71.5,270.6L68.4,266L68.1,263L69.1,261.6L69.7,259.6L69.9,257.1L69.7,253.5L67.6,252.5L64.5,252.9L62.8,252.5L61.4,251.3L57.6,249.5L57.1,248.3L57.6,244L59,240.5L64.1,236L65.4,234L67,232.7L69,227.6L70.7,225.7L73.4,223.3L75.8,222.8L77.3,223.4L79,225.3L79.1,227.2L80.5,229.4L83.2,229.6L88.6,227L91.9,226.2L97.1,226.1L100.9,224.5L101,225.4L101.9,221.1L103.1,219.3L105.6,217.1L107,215.4L108.7,209.7L110.6,207.3L115.3,205L116.6,203.8L120.5,202.2L121.6,199.6L123,197.8L126.7,190.7L128.8,182.8L132.4,181.3L136.3,180.3L139.2,177.6L139.4,179.2L138.1,180.7L137.9,182.3L145.3,182.7L148,182.8L149.5,183L150.1,184.5L148.7,185.6L148.6,187.1L151.1,187L150.3,190.9L151.2,191.6L150.5,193.2L150.9,195.1L154.3,195.2L155.4,194.3L157,195.2L157.4,196.9L159.1,196.8L159.6,198L162.6,197.3L164.5,196.8L165.6,197.3L165.3,201.5L166.2,201.6L167.8,203.4L166.8,204.3L167.7,206.2L168.4,210.8L169.5,211.1L170.4,212.8L174.5,215.5L177.5,219L176.4,221.1L176.6,222.4L176,225L175.2,225.1Z"},{"id":"SK","cx":405,"cy":232.6,"d":"M401.4,241.5L399.1,242L398,241.5L397,239.7L397.1,234.4L398.4,231.5L399.9,228L400,224.8L404.8,223.3L405.3,222.5L407.6,221.6L410.1,222L411.7,223.8L411.6,225.1L412.6,226.6L412,227.4L411.8,230.5L410.3,232.6L410.8,235.7L413.1,237.7L412.8,238.6L411,239.2L410.8,240.4L409.5,241.4L407.2,240.4L406,240.6L404.1,242.8L401.4,241.5Z"},{"id":"TN","cx":220.6,"cy":555.1,"d":"M249.9,532L247.6,535.6L247.1,536.7L246.8,537.6L245.8,537.6L244,539L246.2,539.7L246,540.8L245.3,543.8L245.5,545.7L246.3,547.6L247.1,552.2L247,555.7L245.1,555.6L244.7,556.8L246.4,557.7L247,558.7L247.4,567.4L247.2,568.8L245.5,569.1L240,568.2L238.5,568.2L236.3,569.9L235.6,571.6L236,573.2L233.7,576.3L231.1,579.9L230.1,581.6L229.6,584L231.1,586L232.6,587.2L234.3,587.4L237.6,586.9L237,588.1L235.1,587.5L233,587.9L231.1,587.6L229.1,587.9L223.7,590.3L220.9,590.5L220.1,591L217.3,593.2L216.2,594.8L216,596.3L216.7,597.3L215.6,598.6L215.7,601.9L214.1,604.2L212.5,605L210.2,606.6L209.3,608.2L205.6,608.6L205,609.8L203,609.5L199,607.9L196.6,605.8L199.6,601.8L199.7,600.5L197.9,597.5L199.5,594.9L198.3,594.1L197.5,592.5L198.5,591.4L199.7,589.8L199.9,587.2L201,584.9L202.2,582.9L200.6,581.5L199.7,582.1L197.8,581.3L199.3,577.9L198.7,576.4L199.6,573.6L199.7,571.9L200.1,569.8L198.1,567.5L196.4,568.3L195.7,569.2L194.5,570L192.9,569.4L191.7,567.8L191.4,566.3L191.8,563L193.1,559.5L191.7,557.9L188.5,556.6L190.3,554L189.2,552.4L189.4,551L188,551.9L184.6,551.7L186,550.4L186.5,548.8L184.9,548.2L180.8,545.7L183.4,544.3L184.1,542.9L185.8,542.3L186.7,543.9L190.3,543.9L192,544.4L191.8,543.2L193.1,540.6L195,540.3L196.8,541L200.1,540.4L202.6,541.1L203.8,537.8L207.2,537.7L207.7,536.1L209,534.7L208.4,533.9L206,532.9L204,533.1L203.4,532.2L204.9,531.3L206,529.9L206.4,527.6L205.6,527.2L205.8,524.3L208.3,524.2L209.3,522.7L210,520.6L211.8,520.1L212.7,521.1L214.1,520.8L215.5,522.1L217.3,522.5L218.6,524.3L220.7,525.1L224,522.1L224.1,521L224.5,518.2L226.9,517L229.4,516.2L231.3,516.4L234.4,517.6L235.7,516.1L235.6,515.1L236.6,515.7L239.4,514.5L238.9,511.7L241.2,511.7L241.2,512.8L243.9,512.5L244.3,513.8L246,513.5L246.2,512.1L248.8,511.2L250.4,507.9L251.2,508.8L253.7,508.8L254.7,507.4L255.7,509.7L256.1,512.8L255.2,515.4L254.3,520.7L254.4,522.2L252.8,526.9L252.3,529.1L249.9,532Z"},{"id":"TR","cx":465,"cy":310,"d":"M465.1,319.8L466.2,322.2L466,323.9L464.4,325.4L461.8,325.8L460.5,321.5L459.6,319.9L457.1,319.6L455.9,315.4L454.2,313.3L454.1,310.3L455.4,310.5L455.8,308.6L455.2,307.6L456.7,305.2L458.1,305.1L459.8,303.9L462.8,303.1L463.3,301.4L465.1,302.3L464.9,300.2L467,301.5L468.1,303L468.5,299.9L468.1,298.3L469,297.5L470.9,297.6L472.1,296.6L472.4,294.6L473.5,294.9L474.3,297.9L473.6,299.4L474.9,300.2L475.6,301.5L475.3,304.1L475.5,306.9L474.3,308.9L474.4,310.6L472.8,311L471.7,310.5L470.7,312.3L468.4,311.4L469.1,315.6L468.5,316.6L467.1,316.2L466,314.9L466.6,317.7L465.1,319.8Z"},{"id":"TS","cx":231.6,"cy":426.6,"d":"M246.2,392.4L247.3,393.7L248.7,394.5L249.3,395.9L248.4,400.6L247.1,401.7L248.6,403L249,406.2L248.1,407L250.1,408.1L251.9,409.8L254.8,409.1L256.6,411.2L258.1,410.8L261.4,412.9L262.7,414.5L263.4,417L263.6,419.7L265.3,419L265.6,420.3L267.7,419.7L267.5,422L268.4,426.9L269.6,426.8L269.1,428.1L267.6,427.2L266,428.1L266.4,429.9L268.4,432.2L273.7,434.3L273.1,436.1L271.5,435.9L271.2,437.7L267.9,438.5L267,438L265.8,439.1L265.8,440.8L262.5,440.5L260.3,439.2L259,440.8L256.4,442.6L259.5,442.9L260.8,443.7L260.1,445.4L260.2,446.6L255.6,444.5L255.4,442.7L253.2,441.8L250.8,442.7L250.4,443.7L251.1,445.7L250.8,447.1L248.8,449.1L247.5,448L245.9,447.4L243.9,448L241.3,449.2L239.6,449.4L239.1,450.2L236.1,450.5L235.4,451.5L235.3,454.5L235.3,456.9L234.3,457.3L232,456.7L229.7,457.8L230,458.9L226.7,461.1L224.1,459.6L223.2,460.4L220.6,459.8L217.8,461.1L216.3,464L214.6,464.3L211,463.1L209.5,463.7L206.9,463.4L204.2,462.6L203.9,457L205.7,454.7L203.7,453.9L202.4,454.3L200.1,453.5L199.2,452.2L202.4,451.4L203.1,449.5L202.6,447.5L203.5,446.2L203.2,444.4L203.3,443L203.9,441.3L203.3,440.1L201.5,439.1L201.7,437.9L203.6,435.4L204.2,433.9L207.3,432.4L203.8,431.3L202.9,430.9L203.1,428.8L204.6,427.2L205.5,424.7L206.8,423.6L204.8,421.9L205.7,421.2L205.1,419.2L205.8,417.6L204.9,417.3L204.4,415.8L205.5,414.3L205.7,412.4L208.3,412.2L208.2,410.1L209.2,409.8L210.2,407.4L212.2,406.7L210.2,405.4L209.4,402.2L210.5,400.1L210.6,397.7L212.1,397L213.9,398.4L216.3,399L216.6,397.5L217,395.3L218.8,394.3L218.7,391.9L218.1,390.2L219.4,389.8L219.8,388.5L218.7,385.9L220.1,386.5L221,387.8L223.6,387.7L228.5,388.8L228.9,390.3L230.6,390.9L230.3,393L233.2,393.3L234.9,394.7L236,392.1L238.1,392.5L240,393.9L245,391.8L246.2,392.4Z"},{"id":"UK","cx":235.3,"cy":178.3,"d":"M251.6,165L252.9,164.5L254.3,165.9L253.6,169.3L257.4,170.6L259.6,172.2L260.9,171.7L262.7,172.9L264.5,174.9L268,176L268.9,177.3L266.7,178L263.7,180.7L262.1,182.6L260.8,182.6L259.9,184.9L257.7,185.8L256.4,187.2L257.2,190.3L256,192L254.2,193.4L255.6,196.4L254.5,198.8L252.4,200.6L251.9,203.1L251.1,204L250.9,206.2L250.3,208L248.9,208.6L246.4,205.1L243.9,205.8L242.1,206L239.2,204.9L238.9,203.8L236.2,202.9L234,201.3L234.2,200.4L232.1,199.2L231,200L230.1,200.3L229.1,198.5L227,197.2L228.7,195.4L230.1,193.5L227.8,193L224.4,191L222.8,189.3L222.5,187.5L219.3,186L216.8,187.3L215.5,189.1L213.5,190.5L211.8,187.7L209.8,188.6L207.9,184.1L209.5,179.7L210.5,179.3L212.4,176.6L208,174.7L206.8,173.2L205.3,173.2L209.7,171L209.8,169.8L207.7,165.5L209.6,163.6L210,159.8L210.6,158.1L212.5,156.7L215,156.5L217.6,155.5L218.8,154.4L219.9,154.3L222,156.2L224.2,155.6L225.4,156.2L227.9,156.2L229.3,158.4L231.6,158.1L231.1,156.7L229.2,154.4L230.4,152.6L231.5,152.3L232.7,150.7L233.9,151.2L234.5,152.7L235.7,153.3L235.5,154.9L236.8,155.8L237.2,157.6L238.9,158.9L240.7,159.8L242.4,161.9L244.8,160.9L247.3,161L247.7,162.2L250.7,163.8L251.6,165Z"},{"id":"UP","cx":259.9,"cy":245.3,"d":"M227,197.2L229.1,198.5L230.1,200.3L231,200L232.1,199.2L234.2,200.4L234,201.3L236.2,202.9L238.9,203.8L239.2,204.9L242.1,206L243.9,205.8L246.4,205.1L248.9,208.6L250.3,208L250.9,206.2L251.9,206.4L254.8,208.8L255.5,210.5L258.2,210.6L259.9,209.2L262,210.2L262.8,211.8L269,215.2L272,216.2L272.3,217.6L273.9,219.5L275.9,220L276.8,221.9L281.6,224.6L284.3,226.6L285.6,225.2L287.7,225.2L288.6,226.4L290.2,226.8L294.6,230.2L298.6,229.3L300.2,232.2L299.8,234.2L303.4,233.9L305.3,235L308.2,234.9L310,237.3L311,237.3L312.2,235.7L311.9,234.4L315.9,234.6L319.9,236.6L321.3,238.6L322.9,240.7L322.4,242.5L323.9,243.3L324.1,246.6L327.8,248.3L329,250.8L330.7,251.8L328.1,252.5L325.1,251.8L323.9,253.5L321.5,254.5L321.3,255.6L325.9,257L326.2,259.3L324.6,260.3L324,262.7L328.4,265.8L329.5,265.6L331.6,267.1L334.5,269L334,270.2L333.2,271.2L329.2,269.9L328.8,271.5L326.8,271.5L325.6,270.2L324.4,270.9L324.5,272.1L321.7,273.7L320.2,276.2L319,277L316.6,278.1L314.5,278.8L311.1,281.3L311.1,284.8L311.9,289.5L313.7,290.3L314.4,292.2L314.3,294.1L312,295.1L311.6,298.9L312.2,299.8L310.7,303.1L308.5,306.7L306.4,307.7L303.7,307.7L301.3,305.9L298.6,302.6L300,301.8L300.5,297.7L299.4,297.5L300,295.2L301,293.6L300.5,292.3L299.3,292.3L298.6,291.1L296,291.6L294,292.1L294,293.2L291.8,292.9L290.3,289.2L288.1,288.7L285.3,288.1L284.4,285.3L282.6,284.9L280.3,283.8L279.5,281.8L278,281.2L277.2,282L275.2,282.4L273.1,281.7L272.9,283.9L271,286.8L268.7,286L267.1,285.7L265.5,286.5L265,284.4L265.8,283.7L265.2,281.3L263,282.6L262.8,283.7L260.6,283.2L258.9,284.2L258.5,285.5L257.1,283.6L256,284.8L254.6,284.5L256.2,282.5L257.6,281.5L257.1,280.1L255.4,279.2L255.5,277.2L253.8,277L251.6,277.9L250.3,278.1L247.1,281.1L246.8,283L245.1,282.2L243.8,282.6L241.9,281.5L240.4,283.4L238.9,282.8L238.6,281.6L239.4,279.9L237.9,278.3L236.5,278.5L236.3,279.5L236.8,281.3L235.9,282.7L233.8,282.8L232.6,280.5L230.1,280.8L229.2,281.8L230.7,278.1L229.2,277.2L230.4,275.1L229.3,274.6L226.5,275.8L227.3,277.9L225.2,277.3L222.5,279.4L223.3,280.7L224.8,283.6L224.7,285.9L225.5,287.1L227.2,287.9L227.4,291L226.9,293.1L229.3,292.3L230.6,294.2L229.9,295.9L231.1,296.3L230.9,298.2L227.9,301.6L226,300.6L223.8,298.1L222.3,297.3L220.2,299.9L219.1,298.6L219.9,297.6L218,296.1L218.1,291.8L216.6,288.2L219.4,284.8L219.3,283.6L221.3,282.6L220.2,280.8L219.4,278.4L219.3,276.6L220.3,276.1L220.8,274.2L221.4,273.4L225.2,273.7L226.2,272.8L228,272.5L227.1,270.4L229.3,266.5L230.3,265.7L230.5,264.2L231.6,263L231.3,260.7L233.9,257.8L233.9,255.7L231.2,252.9L231.5,251L229.1,250.5L227.4,249L223.1,249.1L220.3,248L219.7,246.9L217.2,247.7L218.1,245.9L215.8,245.3L215.1,246.4L212.9,246.6L208.7,245.6L208,246.8L204.4,248L203.1,249.5L202.1,247.7L203.7,246.3L206.9,244.8L204.9,242L206.8,240.7L206.6,239.3L202.8,234.9L201,233.4L201.2,230.8L200,227.8L201.1,226.7L202.5,226.6L204.5,225.1L204.7,223.8L203.5,221.9L203.9,219.3L204,215.9L201.1,212.8L200.2,211.8L201,210.9L200.2,208.8L199,207.6L198.9,206.3L199,204.5L197.8,202.1L197.4,199.3L197.6,196.5L197.1,195.4L197.2,192.6L196.7,189.5L197.5,188.3L197,186.9L198,185.8L198.9,183L203.1,178.3L205.5,175.2L205.4,173.7L206.8,173.2L208,174.7L212.4,176.6L210.5,179.3L209.5,179.7L207.9,184.1L209.8,188.6L211.8,187.7L213.5,190.5L215.5,189.1L216.8,187.3L219.3,186L222.5,187.5L222.8,189.3L224.4,191L227.8,193L230.1,193.5L228.7,195.4L227,197.2Z"},{"id":"WB","cx":395.7,"cy":307.6,"d":"M398.6,351.4L396.9,351.1L398.2,348.1L399.3,348.5L399.4,350.1L398.6,351.4ZM414.9,349.3L416.3,351.8L415.3,352.6L414.9,349.3ZM396.3,340.1L398.8,341.3L399.7,342.9L397.5,344.6L395.5,348.3L392.4,350.9L390.3,351.8L386.8,352.6L386.1,349.5L383.1,348.8L382.5,347.8L382.4,345.7L380,346.4L379.8,347.6L378,346.7L378.5,344.2L377.3,343.3L375,343L373,340.7L374.9,338.5L375.1,337L373.7,336.5L374.3,335.3L373.7,333.6L371.7,333.6L371.4,331.9L369.9,330.8L367.3,329.3L367.6,326.6L368.8,325.2L364.1,325.2L360.4,322.2L357.5,321.8L356.3,319.8L357.5,318.2L357.1,316.6L357.5,315.5L360.4,315.2L361.1,313.8L362.6,314L362.9,315.8L365.3,316.9L366.3,314.5L368.5,312.4L372.7,311.2L374.3,311.2L374.8,309.9L374.3,308.5L376.4,307.5L379.5,308.9L380.3,308.1L382.2,308L383.4,307.1L382.2,304.7L384.1,304.4L386,305.5L389.5,301.9L389.7,300L390.9,299.9L392.6,297.5L392.5,293.4L394.3,293.8L394.6,290.6L393.3,290.2L394.3,287.9L395.6,286.6L395.4,285.5L392.5,283.3L392.3,282.1L392.2,280L391,279.8L391.9,279.7L393,280.1L393.5,279L392.3,278.1L392,276.6L393.8,274.9L395.6,274.1L397.5,275.2L396.7,272.9L397.2,270.8L395.7,270.3L394.3,267.5L393.1,267L393,266L393.5,264.9L393.5,263.9L395.8,261.8L397.6,261.1L399,259.6L401.4,258L400.7,255.4L398.3,253.6L399.2,251.7L399.7,248.9L398.5,245.3L396.1,242L397,239.7L398,241.5L399.1,242L401.4,241.5L404.1,242.8L406,240.6L407.2,240.4L409.5,241.4L412.1,242L412.2,245L413.1,244.4L416.2,246.6L416.2,247.5L419.3,248.2L421.5,247.3L422.9,248.4L424.6,248.1L426.3,249.4L428.6,250.4L430.2,250.5L430.5,252.2L429.9,256.3L428.9,257.5L427.4,260.3L427.9,261.2L426.2,260.1L425.8,261.6L426.5,263.4L424.5,264.6L421,264.5L418.8,262.2L417.4,261.9L416.4,256.7L414.3,255.6L412.9,257L414.3,257.6L413.3,258.9L410.2,258L409.1,256.8L406,255L404,253.2L403.6,251.6L402.4,254.6L405.2,255.3L405.7,257.3L403.6,258L402.7,260.2L399.6,261.7L398,266.1L398.1,268.2L401.2,269.2L404.6,271.6L404.5,273L408.1,275.4L411.2,274.4L411.7,277.6L414.4,279.5L412.9,281.4L411,281.6L409.7,281L404.3,281L404.6,283.4L403.5,285.6L401.4,287.3L400.4,285.8L398.9,286.8L399.5,287.8L397.5,289.7L396.8,291.3L398.7,294.9L402.4,296.3L403.3,297.2L406.5,299L408.8,298.6L409.9,300L410,302.2L409.1,303.2L409.9,304.4L409.7,307L407.4,307.9L406.6,310.9L407.2,312.8L409.5,314.9L410.2,316.2L409.3,320.5L411.1,320L413.5,321L412,325.8L414,328.2L413,329.9L413.9,331.2L413.3,332.1L414.6,336.5L414.5,339.3L415.8,340.9L415.6,342.4L415.9,346L414.7,346.9L413.4,346.1L411.9,346.5L410.2,345.9L410.2,344.7L407.9,345.9L406,347.9L404.4,346.6L403.4,347L402.9,348.8L401.2,350.3L401.8,351.5L401,353.7L400.2,349.2L398.9,345.9L400.1,344.4L400.3,342.9L399.6,341.3L397.8,339.8L396.3,340.1ZM410.5,347.6L411.1,351.5L410,351.6L408.9,349.9L409.4,346.8L410.5,347.6ZM413.5,346.6L413.6,349.5L411.3,346.4L412.4,346.7L413.5,346.6Z"},{"id":"NP","cx":321.2,"cy":218.2,"d":"M398.3,226.3L399.1,227.8L399,228.8L398.2,231L397.6,232.6L396.7,235.8L396,241.5L396.2,242.5L398.3,245.7L399.1,248.2L399.3,249.9L398.3,252.8L397.3,256L396.2,256.9L393.5,255.8L391.7,256L389.6,256.6L387.3,256.5L385.5,256.1L383.2,257.4L381,256.7L379.6,255.9L378.6,253.6L373.6,255.7L372.5,255.8L369.6,254.6L367.2,253.4L366.4,253L364.1,252.5L362,252.2L359.8,251.4L357,252.5L355.9,252.4L354.8,251.7L354.3,250.2L354.2,248.7L353.2,247.8L351.7,247.6L349.7,248.4L346.7,249.6L345.7,249.4L344.9,249.1L344.1,247.4L342.9,247.1L341.7,246.7L340.2,245.8L335.6,243.4L335,242.4L335,240.1L334.8,239.1L334.2,238.1L331.8,237.1L327.2,235.4L324.7,234.1L323.4,234.7L321.1,235.3L319.9,236.5L318.4,236.1L314.8,234.9L312.9,234.7L311.7,235.1L310,236.6L308.6,236L305.9,235.1L303.4,234.6L299.8,233.5L299.4,232L298.8,230.4L297.9,230.1L294.6,230.4L291.6,228.7L288.4,226.4L287,225.7L286.2,225.4L285.4,225.7L284.5,226.2L283.7,226.4L281.9,225.4L279.7,224L276.9,222.3L273.8,220L272.5,218.6L271.9,217.6L271.1,216.6L268.4,215.1L266.1,213.8L263.5,212.4L262,211.2L260.5,210.1L259.2,209.8L258.5,211L257.4,210.9L255.7,209.7L253.9,208.6L252.5,207.4L251,206.3L250.7,205.5L251.3,202.9L252.1,200.6L252.9,200.2L254,198.7L254.4,196.1L254.4,193.9L255.6,190.8L257.1,187.4L259.8,183.8L261,182.7L262.3,181.9L264.7,179.2L266.4,178.1L267.4,177.9L268.2,178.2L269.1,179.6L270.1,180.9L271.3,180.9L272.7,179.8L275.7,174.6L279.8,173.5L283.7,174.1L287.2,174.8L288.2,176.5L288.9,178.4L289.3,179.3L290.4,180.3L295.3,183L298.1,185.3L302,188.4L305,189.8L307.5,189.9L309,191.1L311.2,193.5L313.1,196.3L315.4,198.9L317,198.8L319.1,198L321.8,196.9L323.4,197.4L324.9,198.2L325.3,199.5L326.2,202L327.2,204.6L328.7,205.5L330.6,206.9L331.5,207.9L334.9,209.9L336.1,211.2L337.6,212L338.7,212.1L342.6,210.9L343.6,211.1L343.5,213.5L342.9,215.9L343.5,217L345.2,217.5L348.8,217.9L353.8,217.9L355.2,219L356.7,220.8L358.2,223.8L358.8,225.1L359.6,225.5L360.8,225L361,223.7L361.1,221.9L362.1,221.2L363.7,223.2L365.6,224.5L367.2,225.1L368.5,224.9L369.8,221.8L370.9,221.5L372.3,221.6L373.4,223.2L375.1,223.6L376.8,224.3L378.4,225.1L380.5,226.9L383.3,227.3L386.5,227.3L388.1,227.3L389.4,227.4L390.5,227.3L393.7,226L395,225.9L396.7,226L398.3,226.3Z"}];
+
+    const REGION_MAP = new Map(INDIA_REGIONS.map(r => [r.id, r]));
+    const STATE_DATA_MAP = new Map(TRAVEL_DATA.states.map(s => [s.id, s]));
+    const PATH_MAP = new Map(EMBEDDED_INDIA_PATHS.map(p => [p.id, p]));
+
+    /* =========================================================================
+       BESPOKE PROCEDURAL LANDSCAPE ART (Seamless fallback when src is "")
+       ========================================================================= */
+    const ART_THEMES = {
+      "alpine-dawn":    { sky: ["#16243b", "#4f6d8f", "#e8a87c"], m1: "#253952", m2: "#162434", m3: "#0c1420", accent: "#fbbf24" },
+      "high-pass":      { sky: ["#132238", "#355c7d", "#c06c84"], m1: "#3c4c63", m2: "#222d3e", m3: "#111722", accent: "#f5f0e8" },
+      "mist-pine":      { sky: ["#0e2a2b", "#1f5a57", "#9cd3c3"], m1: "#1a4a48", m2: "#113332", m3: "#081c1c", accent: "#e2f5ef" },
+      "teal-lake":      { sky: ["#0c1d2e", "#165066", "#58b4ae"], m1: "#134252", m2: "#0d2c38", m3: "#081b24", accent: "#7ee8db" },
+      "desert-dune":    { sky: ["#2e1a1b", "#8a4635", "#f0b26c"], m1: "#a65d3b", m2: "#6e3824", m3: "#3a1d14", accent: "#ffd89b" },
+      "terracotta":     { sky: ["#2b1619", "#7b3135", "#e06d53"], m1: "#8f3f36", m2: "#5e2725", m3: "#2f1315", accent: "#fbbf24" },
+      "coastal-sunset": { sky: ["#1c2038", "#7d4455", "#f29f6d"], m1: "#1f5660", m2: "#153d47", m3: "#0d232b", accent: "#ffd29d" },
+      "dusk-dome":      { sky: ["#181f30", "#3a455d", "#d48c6a"], m1: "#453a46", m2: "#2c2530", m3: "#16131a", accent: "#f5b942" },
+      "golden-city":    { sky: ["#1a2232", "#475a6c", "#e4b26b"], m1: "#6b4b38", m2: "#3f2e25", m3: "#1f1814", accent: "#ffd166" }
+    };
+
+    function escapeHTML(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function createArtMarkup(themeKey = "alpine-dawn", seedStr = "IN") {
+      const t = ART_THEMES[themeKey] || ART_THEMES["alpine-dawn"];
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+      const sunX = 180 + (Math.abs(hash) % 280);
+      const sunY = 115 + (Math.abs(hash >> 3) % 55);
+      const uid = "a" + Math.abs(hash) + themeKey.replace(/[^a-z]/g, "");
+      const isWater = themeKey === "coastal-sunset" || themeKey === "teal-lake";
+      const isDome = themeKey === "dusk-dome" || themeKey === "golden-city";
+
+      return `<svg class="art-canvas" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="${uid}s" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${t.sky[0]}"/>
+            <stop offset="56%" stop-color="${t.sky[1]}"/>
+            <stop offset="100%" stop-color="${t.sky[2]}"/>
+          </linearGradient>
+          <radialGradient id="${uid}g" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.95"/>
+            <stop offset="45%" stop-color="${t.accent}" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="${t.accent}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="400" fill="url(#${uid}s)"/>
+        <circle cx="${sunX}" cy="${sunY}" r="96" fill="url(#${uid}g)"/>
+        <circle cx="${sunX}" cy="${sunY}" r="22" fill="${t.accent}" opacity="0.92"/>
+        ${isDome ? `
+          <path d="M0 300 L140 300 L140 250 L175 225 L210 250 L210 300 L260 300 C260 220 380 220 380 300 L430 300 L430 245 L465 215 L500 245 L500 300 L640 300 L640 400 L0 400 Z" fill="${t.m2}" opacity="0.94"/>
+          <path d="M295 250 C305 188 335 188 345 250" fill="${t.m1}" opacity="0.9"/>
+          <line x1="320" y1="168" x2="320" y2="195" stroke="${t.accent}" stroke-width="2.5" opacity="0.85"/>
+        ` : isWater ? `
+          <path d="M0 245 Q160 190 320 228 T640 205 L640 400 L0 400 Z" fill="${t.m1}" opacity="0.72"/>
+          <rect x="0" y="255" width="640" height="145" fill="${t.m2}"/>
+          <path d="M0 275 Q180 262 320 280 T640 272 L640 400 L0 400 Z" fill="${t.m3}" opacity="0.82"/>
+          <ellipse cx="${sunX}" cy="296" rx="68" ry="6" fill="${t.accent}" opacity="0.34"/>
+          <ellipse cx="${sunX}" cy="318" rx="44" ry="4" fill="${t.accent}" opacity="0.22"/>
+        ` : `
+          <path d="M0 252 L110 185 L220 240 L345 148 L470 228 L575 168 L640 218 L640 400 L0 400 Z" fill="${t.m1}" opacity="0.88"/>
+          <path d="M0 288 L145 218 L275 274 L415 202 L540 262 L640 232 L640 400 L0 400 Z" fill="${t.m2}" opacity="0.95"/>
+          <path d="M0 326 Q180 282 340 318 T640 296 L640 400 L0 400 Z" fill="${t.m3}"/>
+        `}
+      </svg>`;
+    }
+
+    function renderMedia(img, alt, seed) {
+      if (img && img.src && img.src.trim()) {
+        return `<img src="${escapeHTML(img.src)}" alt="${escapeHTML(alt)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div style="display:none;width:100%;height:100%;">${createArtMarkup(img.theme, seed)}</div>`;
+      }
+      return createArtMarkup((img && img.theme) || "alpine-dawn", seed);
+    }
+
+    /* =========================================================================
+       MAP CAMERA, 3D RELIEF & CINEMATIC FLY-TO STATE MACHINE
+       ========================================================================= */
+    const viewport = document.getElementById("atlasViewport");
+    const mapCamera = document.getElementById("mapCamera");
+    const indiaSvg = document.getElementById("indiaSvg");
+    const flightHud = document.getElementById("flightHud");
+    const arrivalOverlay = document.getElementById("arrivalOverlay");
+
+    const cam = {
+      is3D: true,
+      showRoutes: true,
+      filter: "all",
+      rotX: 30,
+      rotZ: -3,
+      zoom: 1,
+      tx: 0,
+      ty: 0,
+      flying: false,
+      activeStateId: null,
+      viewMode: "grid", // "grid" = All Photos, "slide" = Slideshow
+      slideIdx: 0,
+      flyTimer: null
+    };
+
+    function applyCamera(animated = false) {
+      mapCamera.classList.toggle("animating", animated);
+      const rx = cam.is3D && !cam.activeStateId ? cam.rotX : 0;
+      const rz = cam.is3D && !cam.activeStateId ? cam.rotZ : 0;
+      mapCamera.style.transform =
+        `translate3d(${cam.tx.toFixed(1)}px, ${cam.ty.toFixed(1)}px, 0) scale(${cam.zoom.toFixed(3)}) rotateX(${rx.toFixed(1)}deg) rotateZ(${rz.toFixed(1)}deg)`;
+    }
+
+    function updateProgressChip() {
+      let statesCount = 0, utCount = 0, intlCount = 0;
+      TRAVEL_DATA.states.forEach(s => {
+        const reg = REGION_MAP.get(s.id);
+        if (reg && reg.type === "Country") intlCount++;
+        else if (reg && reg.type === "UT") utCount++;
+        else statesCount++;
+      });
+      document.getElementById("brandName").textContent = TRAVEL_DATA.profile.name;
+      document.getElementById("progressChip").innerHTML =
+        `<strong>${statesCount}</strong>/28 States · <strong class="ut-c">${utCount}</strong>/8 UTs${intlCount ? ` · <strong style="color:var(--coral)">+${intlCount} Nepal</strong>` : ""}`;
+    }
+
+    function renderMap() {
+      const ns = "http://www.w3.org/2000/svg";
+      indiaSvg.innerHTML = "";
+
+      const slab2 = document.createElementNS(ns, "g");
+      slab2.setAttribute("class", "slab-layer");
+      slab2.setAttribute("transform", "translate(0, 12)");
+      const slab1 = document.createElementNS(ns, "g");
+      slab1.setAttribute("class", "slab-layer");
+      slab1.setAttribute("transform", "translate(0, 6)");
+      const statesLayer = document.createElementNS(ns, "g");
+      const routesLayer = document.createElementNS(ns, "g");
+      const pinsLayer = document.createElementNS(ns, "g");
+      const waveLayer = document.createElementNS(ns, "g");
+      waveLayer.setAttribute("id", "waveLayer");
+
+      EMBEDDED_INDIA_PATHS.forEach(item => {
+        const reg = REGION_MAP.get(item.id);
+        if (!reg || !item.d) return;
+
+        // 3D Extruded Relief Slab Stack
+        const s2 = document.createElementNS(ns, "path");
+        s2.setAttribute("d", item.d);
+        s2.setAttribute("fill", "var(--slab-2)");
+        slab2.appendChild(s2);
+
+        const s1 = document.createElementNS(ns, "path");
+        s1.setAttribute("d", item.d);
+        s1.setAttribute("fill", "var(--slab-1)");
+        slab1.appendChild(s1);
+
+        // Interactive Top State Polygon
+        const data = STATE_DATA_MAP.get(item.id);
+        const p = document.createElementNS(ns, "path");
+        p.setAttribute("d", item.d);
+        p.setAttribute("data-id", item.id);
+        p.setAttribute("tabindex", "0");
+        p.setAttribute("role", "button");
+        p.setAttribute("aria-label", `${reg.name} — ${data ? (data.status === "home" ? "Home Base" : (data.status === "intl" ? "International " + data.year : "Visited " + data.year)) : "Wishlist"}`);
+        p.setAttribute("class", `state-path${data ? (data.status === "home" ? " home" : (data.status === "intl" ? " intl" : " visited")) : ""}`);
+
+        p.addEventListener("pointerenter", e => showTooltip(item.id, e));
+        p.addEventListener("pointermove", moveTooltip);
+        p.addEventListener("pointerleave", hideTooltip);
+        p.addEventListener("click", e => { e.stopPropagation(); flyToState(item.id); });
+        p.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flyToState(item.id); }
+        });
+        statesLayer.appendChild(p);
+      });
+
+      const homePath = PATH_MAP.get(TRAVEL_DATA.profile.homeStateId);
+      EMBEDDED_INDIA_PATHS.forEach(item => {
+        const data = STATE_DATA_MAP.get(item.id);
+        if (!data) return;
+        const isHome = data.status === "home";
+
+        // Curved glowing flight route arcs radiating from Home Base
+        if (homePath && !isHome) {
+          const hx = homePath.cx, hy = homePath.cy;
+          const mx = (hx + item.cx) / 2;
+          const my = (hy + item.cy) / 2;
+          const dist = Math.hypot(item.cx - hx, item.cy - hy);
+          const ctrlX = mx + (item.cy - hy) * 0.14;
+          const ctrlY = my - Math.min(68, dist * 0.24);
+          const arc = document.createElementNS(ns, "path");
+          arc.setAttribute("d", `M ${hx} ${hy} Q ${ctrlX} ${ctrlY} ${item.cx} ${item.cy}`);
+          arc.setAttribute("class", "route-arc");
+          routesLayer.appendChild(arc);
+        }
+
+        // Pulsing beacon + generous invisible hit-target so tiny UTs like Delhi are effortless to click!
+        const g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "pin-group");
+        g.setAttribute("data-pin-id", item.id);
+        g.innerHTML = `
+          <circle class="pin-ring" cx="${item.cx}" cy="${item.cy}" r="${isHome ? 6.8 : 5.2}" style="animation-delay:${(Math.random() * 1.4).toFixed(2)}s"/>
+          <circle class="${isHome ? "pin-home-core" : "pin-core"}" cx="${item.cx}" cy="${item.cy}" r="${isHome ? 4.5 : 3.3}"/>
+          <circle class="pin-hit" cx="${item.cx}" cy="${item.cy}" r="${isHome ? 16 : 11}"/>
+        `;
+        const hit = g.querySelector(".pin-hit");
+        hit.addEventListener("pointerenter", e => {
+          indiaSvg.querySelector(`.state-path[data-id="${item.id}"]`)?.classList.add("is-hovered");
+          showTooltip(item.id, e);
+        });
+        hit.addEventListener("pointermove", moveTooltip);
+        hit.addEventListener("pointerleave", () => {
+          indiaSvg.querySelector(`.state-path[data-id="${item.id}"]`)?.classList.remove("is-hovered");
+          hideTooltip();
+        });
+        hit.addEventListener("click", e => { e.stopPropagation(); flyToState(item.id); });
+        pinsLayer.appendChild(g);
+
+        // Crisp clickable callout pill for Delhi (Home Base)
+        if (isHome) {
+          const reg = REGION_MAP.get(item.id);
+          const lx = item.cx - 88;
+          const ly = item.cy - 9;
+          const label = document.createElementNS(ns, "g");
+          label.setAttribute("class", "home-pill");
+          label.innerHTML = `
+            <rect x="${lx}" y="${ly}" width="76" height="17" rx="8.5"/>
+            <text x="${lx + 38}" y="${ly + 11.4}" text-anchor="middle">${escapeHTML((reg ? reg.name : "DELHI").toUpperCase())} · ★</text>
+          `;
+          label.addEventListener("pointerenter", e => showTooltip(item.id, e));
+          label.addEventListener("pointermove", moveTooltip);
+          label.addEventListener("pointerleave", hideTooltip);
+          label.addEventListener("click", e => { e.stopPropagation(); flyToState(item.id); });
+          pinsLayer.appendChild(label);
+        }
+
+        // Crisp clickable callout pill for Nepal (International)
+        if (data.status === "intl") {
+          const reg = REGION_MAP.get(item.id);
+          const lx = item.cx - 28;
+          const ly = item.cy - 28;
+          const label = document.createElementNS(ns, "g");
+          label.setAttribute("class", "intl-pill");
+          label.innerHTML = `
+            <rect x="${lx}" y="${ly}" width="56" height="16" rx="8"/>
+            <text x="${lx + 28}" y="${ly + 10.8}" text-anchor="middle">${escapeHTML((reg ? reg.name : "NEPAL").toUpperCase())}</text>
+          `;
+          label.addEventListener("pointerenter", e => showTooltip(item.id, e));
+          label.addEventListener("pointermove", moveTooltip);
+          label.addEventListener("pointerleave", hideTooltip);
+          label.addEventListener("click", e => { e.stopPropagation(); flyToState(item.id); });
+          pinsLayer.appendChild(label);
+        }
+      });
+
+      indiaSvg.appendChild(slab2);
+      indiaSvg.appendChild(slab1);
+      indiaSvg.appendChild(statesLayer);
+      indiaSvg.appendChild(routesLayer);
+      indiaSvg.appendChild(pinsLayer);
+      indiaSvg.appendChild(waveLayer);
+
+      updateMapLayers();
+    }
+
+    function matchesFilter(id) {
+      const hasData = STATE_DATA_MAP.has(id);
+      if (cam.filter === "visited") return hasData;
+      if (cam.filter === "wishlist") return !hasData;
+      return true;
+    }
+
+    function updateMapLayers() {
+      indiaSvg.querySelectorAll(".slab-layer").forEach(el => {
+        el.style.display = cam.is3D && !cam.activeStateId ? "" : "none";
+      });
+      indiaSvg.querySelectorAll(".route-arc").forEach(el => {
+        el.style.opacity = cam.showRoutes && !cam.activeStateId ? "" : "0";
+      });
+      indiaSvg.querySelectorAll(".state-path").forEach(el => {
+        const id = el.getAttribute("data-id");
+        if (cam.activeStateId) {
+          el.classList.toggle("dimmed", id !== cam.activeStateId);
+          el.classList.toggle("focused", id === cam.activeStateId);
+        } else {
+          el.classList.remove("focused");
+          el.classList.toggle("dimmed", !matchesFilter(id));
+        }
+      });
+      indiaSvg.querySelectorAll(".pin-group").forEach(el => {
+        const id = el.getAttribute("data-pin-id");
+        if (cam.activeStateId) el.style.opacity = id === cam.activeStateId ? "1" : "0.08";
+        else el.style.opacity = matchesFilter(id) ? "1" : "0.12";
+      });
+      indiaSvg.querySelectorAll(".home-pill").forEach(el => {
+        el.style.opacity = cam.activeStateId ? "0" : (matchesFilter(TRAVEL_DATA.profile.homeStateId) ? "1" : "0.15");
+      });
+      indiaSvg.querySelectorAll(".intl-pill").forEach(el => {
+        el.style.opacity = cam.activeStateId ? "0" : (matchesFilter("NP") ? "1" : "0.15");
+      });
+    }
+
+    /* =========================================================================
+       CINEMATIC FLY-TO ANIMATION -> SEAMLESS STATE PHOTO SHOWCASE
+       ========================================================================= */
+    function spawnSonarWave(cx, cy) {
+      const waveLayer = indiaSvg.querySelector("#waveLayer");
+      if (!waveLayer) return;
+      waveLayer.innerHTML = "";
+      const ns = "http://www.w3.org/2000/svg";
+      [0, 140].forEach(delay => {
+        const c = document.createElementNS(ns, "circle");
+        c.setAttribute("class", "sonar-wave");
+        c.setAttribute("cx", cx);
+        c.setAttribute("cy", cy);
+        c.setAttribute("r", 7);
+        c.style.animationDelay = `${delay}ms`;
+        waveLayer.appendChild(c);
+      });
+    }
+
+    function flyToState(id, instant = false) {
+      const reg = REGION_MAP.get(id);
+      const pathObj = PATH_MAP.get(id);
+      if (!reg || !pathObj) return;
+
+      hideTooltip();
+      closeIndex();
+      clearTimeout(cam.flyTimer);
+
+      const data = STATE_DATA_MAP.get(id);
+      const rect = mapCamera.getBoundingClientRect();
+      // Compute base rendered pixel size BEFORE current scale
+      const baseW = mapCamera.offsetWidth || 540;
+      const baseH = mapCamera.offsetHeight || 594;
+      const pxPerUnit = Math.min(baseW / 600, baseH / 660);
+      const targetZoom = data && data.zoom ? data.zoom : 3.4;
+
+      cam.activeStateId = id;
+      cam.zoom = targetZoom;
+      cam.tx = (300 - pathObj.cx) * pxPerUnit * targetZoom;
+      cam.ty = (330 - pathObj.cy) * pxPerUnit * targetZoom;
+      cam.flying = !instant;
+
+      viewport.classList.toggle("is-flying", !instant);
+      updateMapLayers();
+      spawnSonarWave(pathObj.cx, pathObj.cy);
+      applyCamera(!instant);
+
+      // Show sleek Flight HUD pill during camera travel
+      document.getElementById("flightText").innerHTML =
+        `Flying to <strong>${escapeHTML(reg.name)}</strong> · ${reg.lat.toFixed(2)}° N, ${reg.lon.toFixed(2)}° E`;
+      flightHud.classList.add("show");
+
+      const delay = instant ? 60 : 760;
+      cam.flyTimer = setTimeout(() => {
+        cam.flying = false;
+        viewport.classList.remove("is-flying");
+        flightHud.classList.remove("show");
+        openArrival(id);
+      }, delay);
+    }
+
+    function flyBackToIndia() {
+      clearTimeout(cam.flyTimer);
+      arrivalOverlay.classList.remove("open");
+      flightHud.classList.remove("show");
+      cam.activeStateId = null;
+      cam.flying = false;
+      cam.zoom = 1;
+      cam.tx = 0;
+      cam.ty = 0;
+      viewport.classList.remove("is-flying");
+      updateMapLayers();
+      applyCamera(true);
+    }
+
+    /* =========================================================================
+       DESTINATION ARRIVAL VIEW (All Photos Wall + Full-Bleed Slideshow)
+       ========================================================================= */
+    function setArrivalView(mode) {
+      cam.viewMode = mode;
+      const isGrid = mode === "grid";
+      document.getElementById("modeGridBtn").classList.toggle("active", isGrid);
+      document.getElementById("modeSlideBtn").classList.toggle("active", !isGrid);
+      if (cam.activeStateId && STATE_DATA_MAP.has(cam.activeStateId)) {
+        renderArrivalContent(cam.activeStateId);
+      }
+    }
+
+    function openArrival(id) {
+      cam.slideIdx = 0;
+      cam.viewMode = "grid"; // Always land on ALL PHOTOS first!
+      const isVisited = STATE_DATA_MAP.has(id);
+      document.getElementById("viewPills").style.display = isVisited ? "inline-flex" : "none";
+      document.getElementById("prevStateBtn").style.display = isVisited ? "" : "none";
+      document.getElementById("nextStateBtn").style.display = isVisited ? "" : "none";
+
+      if (isVisited) {
+        const count = (STATE_DATA_MAP.get(id).images || []).length;
+        document.getElementById("modeGridBtn").textContent = `All Photos (${count})`;
+        document.getElementById("modeGridBtn").classList.add("active");
+        document.getElementById("modeSlideBtn").classList.remove("active");
+      }
+
+      renderArrivalContent(id);
+      document.getElementById("arrivalPanel").scrollTop = 0;
+      arrivalOverlay.classList.add("open");
+    }
+
+    function renderArrivalContent(id) {
+      const reg = REGION_MAP.get(id);
+      const data = STATE_DATA_MAP.get(id);
+      const container = document.getElementById("arrivalContent");
+
+      if (!data) {
+        const note = TRAVEL_DATA.wishlistNotes[id] || "Pinned on the atlas for a future trip — waiting for open weekends and good weather.";
+        container.innerHTML = `
+          <div class="wishlist-arrival">
+            <div class="arrival-kicker">${escapeHTML(reg.type)} · ${reg.lat.toFixed(2)}° N, ${reg.lon.toFixed(2)}° E</div>
+            <h2>${escapeHTML(reg.name)}</h2>
+            <p>${escapeHTML(note)}</p>
+            <button class="back-btn" type="button" onclick="flyBackToIndia()">← Return to India Map</button>
+          </div>
+        `;
+        return;
+      }
+
+      const imgs = data.images || [];
+      const galleryHtml = cam.viewMode === "grid"
+        ? `<div class="photo-wall">
+            ${imgs.map((img, i) => `
+              <button class="wall-card" type="button" data-zoom-slide="${i}" aria-label="View photo ${i + 1}">
+                <div class="wall-media">
+                  ${renderMedia(img, img.caption || data.name, data.id + i)}
+                  <span class="wall-index">${String(i + 1).padStart(2, "0")} / ${String(imgs.length).padStart(2, "0")}</span>
+                </div>
+                <div class="wall-info">
+                  <small>${escapeHTML(img.spot || data.name)}</small>
+                  <p>${escapeHTML(img.caption || "")}</p>
+                </div>
+              </button>
+            `).join("")}
+          </div>`
+        : `<div class="slideshow-wrap">
+            <div class="slide-stage">
+              ${renderMedia(imgs[cam.slideIdx], imgs[cam.slideIdx].caption || data.name, data.id + cam.slideIdx)}
+              <button class="slide-arrow prev" id="slidePrev" type="button" aria-label="Previous photo">‹</button>
+              <button class="slide-arrow next" id="slideNext" type="button" aria-label="Next photo">›</button>
+              <div class="slide-caption">
+                <div>
+                  <small>${escapeHTML(imgs[cam.slideIdx].spot || data.name)}</small>
+                  <p>${escapeHTML(imgs[cam.slideIdx].caption || "")}</p>
+                </div>
+                <span class="slide-count">${String(cam.slideIdx + 1).padStart(2, "0")} / ${String(imgs.length).padStart(2, "0")}</span>
+              </div>
+            </div>
+            <div class="slide-thumbs">
+              ${imgs.map((img, i) => `
+                <button class="thumb-btn ${i === cam.slideIdx ? "active" : ""}" data-thumb="${i}" type="button" aria-label="Photo ${i + 1}">
+                  ${renderMedia(img, img.caption || data.name, data.id + i)}
+                </button>
+              `).join("")}
+            </div>
+          </div>`;
+
+      container.innerHTML = `
+          <div class="arrival-header">
+          <div>
+            <div class="arrival-kicker">${escapeHTML(reg.type)} · ${data.status === "home" ? "Home Base" : (data.status === "intl" ? "International · " + data.year : "Visited " + data.year)} · ${reg.lat.toFixed(2)}° N, ${reg.lon.toFixed(2)}° E</div>
+            <h1 class="arrival-title" id="arrivalTitle">${escapeHTML(data.name)}</h1>
+          </div>
+          <span class="tt-badge ${data.status === "home" ? "home" : (data.status === "intl" ? "intl" : "visited")}" style="padding:7px 14px;font-size:0.68rem;">${imgs.length} ${imgs.length === 1 ? "Photo" : "Photos"}</span>
+        </div>
+
+        <div class="arrival-meta-row">
+          <div class="meta-pill"><span>Cities</span>${escapeHTML((data.cities || []).join(", "))}</div>
+          <div class="meta-pill"><span>Mode</span>${escapeHTML(data.companion || "Solo")}</div>
+          <div class="meta-pill"><span>Favorite</span>${escapeHTML(data.favoriteSpot || "—")}</div>
+          ${data.food ? `<div class="meta-pill"><span>Food</span>${escapeHTML(data.food)}</div>` : ""}
+        </div>
+
+        ${galleryHtml}
+
+        <article class="arrival-story-card">
+          <h3>Field Note</h3>
+          <p>${escapeHTML(data.story || data.memory)}</p>
+        </article>
+      `;
+
+      // Bind photo clicks
+      container.querySelectorAll("[data-zoom-slide]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          cam.slideIdx = Number(btn.getAttribute("data-zoom-slide"));
+          setArrivalView("slide");
+        });
+      });
+      container.querySelectorAll("[data-thumb]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          cam.slideIdx = Number(btn.getAttribute("data-thumb"));
+          renderArrivalContent(id);
+        });
+      });
+      document.getElementById("slidePrev")?.addEventListener("click", () => stepSlide(-1));
+      document.getElementById("slideNext")?.addEventListener("click", () => stepSlide(1));
+    }
+
+    function stepSlide(delta) {
+      const s = STATE_DATA_MAP.get(cam.activeStateId);
+      if (!s || !s.images.length) return;
+      cam.slideIdx = (cam.slideIdx + delta + s.images.length) % s.images.length;
+      renderArrivalContent(s.id);
+    }
+
+    function stepVisitedState(delta) {
+      const list = TRAVEL_DATA.states;
+      const idx = list.findIndex(s => s.id === cam.activeStateId);
+      if (idx === -1) return;
+      const next = list[(idx + delta + list.length) % list.length];
+      arrivalOverlay.classList.remove("open");
+      setTimeout(() => flyToState(next.id), 180);
+    }
+
+    document.getElementById("backToMapBtn").addEventListener("click", flyBackToIndia);
+    document.getElementById("modeGridBtn").addEventListener("click", () => setArrivalView("grid"));
+    document.getElementById("modeSlideBtn").addEventListener("click", () => setArrivalView("slide"));
+    document.getElementById("prevStateBtn").addEventListener("click", () => stepVisitedState(-1));
+    document.getElementById("nextStateBtn").addEventListener("click", () => stepVisitedState(1));
+
+    window.addEventListener("keydown", e => {
+      if (!arrivalOverlay.classList.contains("open")) return;
+      if (e.key === "Escape") flyBackToIndia();
+      if (cam.viewMode === "slide") {
+        if (e.key === "ArrowLeft") stepSlide(-1);
+        if (e.key === "ArrowRight") stepSlide(1);
+      }
+    });
+
+    /* =========================================================================
+       TOOLTIP, INDEX DRAWER, DRAG/ORBIT CONTROLS & THEME
+       ========================================================================= */
+    const tooltip = document.getElementById("mapTooltip");
+    function showTooltip(id, evt) {
+      if (cam.activeStateId) return;
+      const reg = REGION_MAP.get(id);
+      const data = STATE_DATA_MAP.get(id);
+      if (!reg) return;
+      document.getElementById("ttName").textContent = reg.name;
+      const badge = document.getElementById("ttBadge");
+      badge.className = "tt-badge" + (data ? (data.status === "home" ? " home" : (data.status === "intl" ? " intl" : " visited")) : "");
+      badge.textContent = data ? (data.status === "home" ? "Home" : (data.status === "intl" ? "International" : "Visited")) : "Wishlist";
+      document.getElementById("ttMeta").textContent = data
+        ? `${reg.type} · ${data.year} · ${data.images.length} photos`
+        : `${reg.type} · ${reg.lat.toFixed(1)}° N, ${reg.lon.toFixed(1)}° E`;
+      document.getElementById("ttHint").textContent = data ? data.memory : "Not visited yet — click to peek at this pin.";
+      document.getElementById("ttCta").textContent = data
+        ? `Click to fly in & view all ${data.images.length} photos →`
+        : "Click to fly to state →";
+      tooltip.classList.add("visible");
+      tooltip.setAttribute("aria-hidden", "false");
+      moveTooltip(evt);
+    }
+    function moveTooltip(evt) {
+      if (!evt) return;
+      const w = 236, h = 138, pad = 16;
+      let x = evt.clientX + 18, y = evt.clientY - 18;
+      if (x + w + pad > window.innerWidth) x = evt.clientX - w - 18;
+      if (y + h + pad > window.innerHeight) y = window.innerHeight - h - pad;
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${Math.max(pad, y)}px`;
+    }
+    function hideTooltip() {
+      tooltip.classList.remove("visible");
+      tooltip.setAttribute("aria-hidden", "true");
+    }
+
+    // Index Drawer
+    const indexDrawer = document.getElementById("indexDrawer");
+    const indexBackdrop = document.getElementById("indexBackdrop");
+    function openIndex() {
+      indexDrawer.classList.add("open");
+      indexBackdrop.classList.add("open");
+      renderDrawer();
+    }
+    function closeIndex() {
+      indexDrawer.classList.remove("open");
+      indexBackdrop.classList.remove("open");
+    }
+    document.getElementById("openIndexBtn").addEventListener("click", openIndex);
+    document.getElementById("closeIndexBtn").addEventListener("click", closeIndex);
+    indexBackdrop.addEventListener("click", closeIndex);
+    document.getElementById("drawerSearch").addEventListener("input", renderDrawer);
+
+    function renderDrawer() {
+      const q = (document.getElementById("drawerSearch").value || "").trim().toLowerCase();
+      const filtered = INDIA_REGIONS.filter(r => !q || r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q));
+      const intl = filtered.filter(r => r.type === "Country" && STATE_DATA_MAP.has(r.id));
+      const explored = filtered.filter(r => r.type !== "Country" && STATE_DATA_MAP.has(r.id)).sort((a, b) => {
+        const da = STATE_DATA_MAP.get(a.id), db = STATE_DATA_MAP.get(b.id);
+        if (da.status === "home") return -1;
+        if (db.status === "home") return 1;
+        return db.year - da.year;
+      });
+      const wish = filtered.filter(r => !STATE_DATA_MAP.has(r.id)).sort((a, b) => a.name.localeCompare(b.name));
+      const row = r => {
+        const d = STATE_DATA_MAP.get(r.id);
+        const cls = d ? (d.status === "home" ? "home" : (d.status === "intl" ? "intl" : "visited")) : "wishlist";
+        return `<button class="idx-row ${cls}" data-fly="${r.id}" type="button">
+          <span class="idx-left"><i class="idx-dot ${cls}"></i><span class="idx-name">${escapeHTML(r.name)}</span></span>
+          <span class="idx-meta">${d ? (d.status === "home" ? "HOME" : d.images.length + " photos") : r.type}</span>
+        </button>`;
+      };
+      const list = document.getElementById("drawerList");
+      list.innerHTML =
+        (intl.length ? `<div class="group-label">International (${intl.length})</div>` + intl.map(row).join("") : "") +
+        (explored.length ? `<div class="group-label">India Explored (${explored.length})</div>` + explored.map(row).join("") : "") +
+        (wish.length ? `<div class="group-label">Wishlist (${wish.length})</div>` + wish.map(row).join("") : "") ||
+        `<p style="padding:18px;font-size:0.84rem;color:var(--ink-subtle);">No matching region.</p>`;
+
+      list.querySelectorAll("[data-fly]").forEach(btn => {
+        btn.addEventListener("click", () => flyToState(btn.getAttribute("data-fly")));
+      });
+    }
+
+    // Drag to orbit/tilt & Zoom Dock
+    let dragging = false, sx = 0, sy = 0, srz = 0, srx = 0, stx = 0, sty = 0;
+    viewport.addEventListener("pointerdown", e => {
+      if (cam.activeStateId || e.target.closest("button") || e.target.closest("aside") || e.target.closest(".bottom-dock") || e.target.closest(".top-bar")) return;
+      dragging = true;
+      sx = e.clientX; sy = e.clientY;
+      srz = cam.rotZ; srx = cam.rotX; stx = cam.tx; sty = cam.ty;
+      viewport.classList.add("dragging");
+      mapCamera.classList.remove("animating");
+    });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (cam.is3D) {
+        cam.rotZ = Math.max(-26, Math.min(26, srz + dx * 0.14));
+        cam.rotX = Math.max(8, Math.min(58, srx - dy * 0.16));
+      } else {
+        cam.tx = stx + dx;
+        cam.ty = sty + dy;
+      }
+      applyCamera(false);
+    });
+    window.addEventListener("pointerup", () => {
+      dragging = false;
+      viewport.classList.remove("dragging");
+    });
+    viewport.addEventListener("wheel", e => {
+      if (cam.activeStateId) return;
+      e.preventDefault();
+      cam.zoom = Math.max(0.75, Math.min(2.8, cam.zoom - e.deltaY * 0.0014));
+      applyCamera(false);
+    }, { passive: false });
+
+    document.querySelectorAll(".bottom-dock [data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bottom-dock [data-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        cam.filter = btn.getAttribute("data-filter");
+        updateMapLayers();
+      });
+    });
+    document.getElementById("toggle3DBtn").addEventListener("click", e => {
+      cam.is3D = !cam.is3D;
+      e.currentTarget.classList.toggle("active", cam.is3D);
+      e.currentTarget.textContent = cam.is3D ? "3D" : "Flat";
+      updateMapLayers();
+      applyCamera(true);
+    });
+    document.getElementById("toggleRoutesBtn").addEventListener("click", e => {
+      cam.showRoutes = !cam.showRoutes;
+      e.currentTarget.classList.toggle("active", cam.showRoutes);
+      updateMapLayers();
+    });
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      cam.zoom = Math.min(2.8, +(cam.zoom + 0.22).toFixed(2));
+      applyCamera(true);
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      cam.zoom = Math.max(0.75, +(cam.zoom - 0.22).toFixed(2));
+      applyCamera(true);
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      cam.rotX = 30; cam.rotZ = -3; cam.zoom = 1; cam.tx = 0; cam.ty = 0;
+      applyCamera(true);
+    });
+
+    // Theme Switch
+    const themeIcon = document.getElementById("themeIcon");
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      try { localStorage.setItem("india-atlas-theme", theme); } catch {}
+      themeIcon.innerHTML = theme === "dark"
+        ? `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>`
+        : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+      drawTopoRings();
+    }
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Subtle Topographic Background Contours
+    function drawTopoRings() {
+      const c = document.getElementById("topo-canvas");
+      const ctx = c.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      c.width = w * dpr; c.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      ctx.strokeStyle = isDark ? "rgba(245, 240, 232, 0.036)" : "rgba(58, 48, 36, 0.05)";
+      ctx.lineWidth = 1;
+      [
+        { cx: w * 0.16, cy: h * 0.25, rings: 7, step: 38 },
+        { cx: w * 0.85, cy: h * 0.72, rings: 8, step: 40 }
+      ].forEach((p, idx) => {
+        for (let r = 1; r <= p.rings; r++) {
+          ctx.beginPath();
+          const rad = r * p.step;
+          for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.18) {
+            const wob = Math.sin(a * 3 + idx) * (rad * 0.08) + Math.cos(a * 2 - r * 0.4) * (rad * 0.05);
+            const x = p.cx + Math.cos(a) * (rad + wob);
+            const y = p.cy + Math.sin(a) * (rad * 0.72 + wob);
+            a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+      });
+    }
+    window.addEventListener("resize", () => {
+      drawTopoRings();
+      if (!cam.activeStateId) applyCamera(false);
+    });
+
+    // Boot
+    (function init() {
+      const saved = (() => { try { return localStorage.getItem("india-atlas-theme"); } catch { return null; } })();
+      setTheme(saved === "light" ? "light" : "dark");
+      updateProgressChip();
+      renderMap();
+      applyCamera(false);
+    })();
+  </script>
+</body>
+</html>
