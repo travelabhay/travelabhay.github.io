@@ -1,0 +1,81 @@
+name: Build photo manifest and deploy Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage site and generate photos/manifest.json
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          shopt -s dotglob nullglob
+          for item in *; do
+            case "$item" in
+              .git|.github|_site) continue ;;
+              *) cp -r "$item" _site/ ;;
+            esac
+          done
+          mkdir -p _site/photos
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"}
+          photos_root = Path("_site/photos")
+          folders = {}
+
+          def nat_key(s):
+              return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\\d+)", s)]
+
+          if photos_root.exists():
+              for dirpath, dirnames, filenames in os.walk(photos_root):
+                  dirnames.sort(key=nat_key)
+                  rel_dir = Path(dirpath).relative_to(photos_root).as_posix()
+                  if rel_dir == ".":
+                      continue
+                  imgs = [
+                      f for f in filenames
+                      if not f.startswith(".") and Path(f).suffix.lower() in EXTS
+                  ]
+                  imgs.sort(key=nat_key)
+                  if imgs:
+                      folders[rel_dir] = [f"photos/{rel_dir}/{f}" for f in imgs]
+
+          manifest = {"folders": folders}
+          out = photos_root / "manifest.json"
+          out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          total = sum(len(v) for v in folders.values())
+          print(f"Generated manifest.json with {total} photo(s) across {len(folders)} folder(s).")
+          PY
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
