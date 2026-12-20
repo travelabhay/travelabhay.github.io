@@ -1145,6 +1145,60 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* VIDEO SUPPORT IN GALLERY & SLIDESHOW */
+    .wall-media video,
+    .thumb-btn video,
+    .slide-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      background: #05080c;
+    }
+    .video-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 14, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      color: #ffffff;
+      font-size: 1rem;
+      padding-left: 3px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .wall-card:hover .video-badge {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: rgba(45, 212, 191, 0.88);
+      color: #051114;
+      border-color: #2dd4bf;
+    }
+    .thumb-btn .video-badge {
+      width: 24px;
+      height: 24px;
+      font-size: 0.56rem;
+      padding-left: 2px;
+      border-width: 1px;
+    }
+    .slide-stage.is-video .slide-caption {
+      top: 0;
+      bottom: auto;
+      padding: 12px 16px 22px;
+      background: linear-gradient(to bottom, rgba(5, 8, 14, 0.85), rgba(5, 8, 14, 0.35) 65%, transparent);
+      pointer-events: none;
+    }
+    .slide-stage.is-video .slide-arrow { top: 46%; }
+
     /* ANIMATED SLIDE-TO-UNLOCK + 4-DIGIT PIN LOCK SCREEN */
     body.is-locked { overflow: hidden; }
     body.is-locked .atlas-viewport,
@@ -2154,9 +2208,20 @@
       return s.split("/").map(seg => encodeURIComponent(seg)).join("/");
     }
 
-    function renderMedia(img, alt, seed) {
+    function isVideoSrc(src) {
+      return /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(String(src || "").trim());
+    }
+
+    function renderMedia(img, alt, seed, opts = {}) {
       if (img && img.src && img.src.trim()) {
-        return `<img src="${escapeHTML(safeMediaUrl(img.src))}" alt="${escapeHTML(alt)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div style="display:none;width:100%;height:100%;">${createArtMarkup(img.theme, seed)}</div>`;
+        const safeUrl = safeMediaUrl(img.src);
+        if (isVideoSrc(img.src)) {
+          if (opts.interactive) {
+            return `<video src="${escapeHTML(safeUrl)}" controls playsinline preload="metadata" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"></video><div style="display:none;width:100%;height:100%;">${createArtMarkup(img.theme, seed)}</div>`;
+          }
+          return `<video src="${escapeHTML(safeUrl)}#t=0.5" muted playsinline preload="metadata" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"></video><div style="display:none;width:100%;height:100%;">${createArtMarkup(img.theme, seed)}</div><span class="video-badge" aria-hidden="true">&#9654;</span>`;
+        }
+        return `<img src="${escapeHTML(safeUrl)}" alt="${escapeHTML(alt)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div style="display:none;width:100%;height:100%;">${createArtMarkup(img.theme, seed)}</div>`;
       }
       return createArtMarkup((img && img.theme) || "alpine-dawn", seed);
     }
@@ -2565,8 +2630,13 @@
       if (cam.slideIdx >= imgs.length) cam.slideIdx = 0;
 
       // Keep header toggle count in sync with active city filter
+      const vidCount = imgs.filter(it => isVideoSrc(it && it.src)).length;
+      const photoCount = imgs.length - vidCount;
+      const countLabel = vidCount > 0
+        ? (photoCount > 0 ? `${photoCount} ${photoCount === 1 ? "Photo" : "Photos"} · ${vidCount} ${vidCount === 1 ? "Video" : "Videos"}` : `${vidCount} ${vidCount === 1 ? "Video" : "Videos"}`)
+        : `${imgs.length} ${imgs.length === 1 ? "Photo" : "Photos"}`;
       const gridBtn = document.getElementById("modeGridBtn");
-      if (gridBtn) gridBtn.textContent = `All Photos (${imgs.length})`;
+      if (gridBtn) gridBtn.textContent = vidCount > 0 ? `All Media (${imgs.length})` : `All Photos (${imgs.length})`;
 
       const activeTabObj = cityTabs.find(t => t.key === cam.activeCity);
       const activeLabel = activeTabObj ? activeTabObj.label : data.name;
@@ -2606,8 +2676,8 @@
               `).join("")}
             </div>`
           : `<div class="slideshow-wrap">
-              <div class="slide-stage" id="slideStage">
-                ${renderMedia(imgs[cam.slideIdx], imgs[cam.slideIdx].caption || data.name, data.id + cam.slideIdx)}
+              <div class="slide-stage ${isVideoSrc(imgs[cam.slideIdx] && imgs[cam.slideIdx].src) ? "is-video" : ""}" id="slideStage">
+                ${renderMedia(imgs[cam.slideIdx], imgs[cam.slideIdx].caption || data.name, data.id + cam.slideIdx, { interactive: true })}
                 <button class="slide-arrow prev" id="slidePrev" type="button" aria-label="Previous photo">‹</button>
                 <button class="slide-arrow next" id="slideNext" type="button" aria-label="Next photo">›</button>
                 <div class="slide-caption">
@@ -2633,7 +2703,7 @@
             <div class="arrival-kicker">${escapeHTML(reg.type)} · ${data.status === "home" ? "Home Base" : (data.status === "intl" ? "International · " + data.year : "Visited " + data.year)} · ${reg.lat.toFixed(2)}° N, ${reg.lon.toFixed(2)}° E</div>
             <h1 class="arrival-title" id="arrivalTitle">${escapeHTML(data.name)}</h1>
           </div>
-          <span class="tt-badge ${data.status === "home" ? "home" : (data.status === "intl" ? "intl" : "visited")}" style="padding:7px 14px;font-size:0.68rem;">${imgs.length} ${imgs.length === 1 ? "Photo" : "Photos"}</span>
+          <span class="tt-badge ${data.status === "home" ? "home" : (data.status === "intl" ? "intl" : "visited")}" style="padding:7px 14px;font-size:0.68rem;">${countLabel}</span>
         </div>
 
         <div class="arrival-meta-row">
@@ -2678,6 +2748,7 @@
       if (stageEl) {
         let touchX = 0;
         stageEl.addEventListener("touchstart", e => {
+          if (e.target.closest("video")) { touchX = 0; return; }
           if (e.touches.length === 1) touchX = e.touches[0].clientX;
         }, { passive: true });
         stageEl.addEventListener("touchend", e => {
@@ -3107,6 +3178,7 @@
     function formatPhotoCaption(src, label, idx) {
       const base = String(src || "").split("/").pop().replace(/\.[^.]+$/, "");
       if (/^whatsapp image/i.test(base)) return `Frame ${String(idx + 1).padStart(2, "0")} · ${label}`;
+      if (/^whatsapp video/i.test(base)) return `Video ${String(idx + 1).padStart(2, "0")} · ${label}`;
       const numMatch = base.match(/^([a-zA-Z\s-]+?)[-_ ]?(\d{1,4})$/);
       if (numMatch) {
         const prefix = titleCaseLabel(numMatch[1]);
