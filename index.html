@@ -2221,7 +2221,7 @@
       // Other Indian states & UTs
       delhi: "DL", dl: "DL", "new-delhi": "DL",
       ladakh: "LA", la: "LA", leh: "LA", nubra: "LA", pangong: "LA", hanle: "LA", zanskar: "LA",
-      uttarakhand: "UK", uk: "UK", rishikesh: "UK", chopta: "UK", nainital: "UK", mukteshwar: "UK", mussoorie: "UK", kedarnath: "UK",
+      uttarakhand: "UK", uk: "UK", rishikesh: "UK", chopta: "UK", nainital: "UK", almora: "UK", chakrata: "UK", mukteshwar: "UK", mussoorie: "UK", kedarnath: "UK", haridwar: "UK", dehradun: "UK", ranikhet: "UK", binsar: "UK",
       goa: "GA", ga: "GA", panaji: "GA", palolem: "GA", anjuna: "GA",
       kerala: "KL", kl: "KL", munnar: "KL", alleppey: "KL", kochi: "KL", varkala: "KL", wayanad: "KL",
       "uttar-pradesh": "UP", up: "UP", agra: "UP", varanasi: "UP", banaras: "UP", lucknow: "UP", ayodhya: "UP", mathura: "UP", vrindavan: "UP",
@@ -2309,7 +2309,8 @@
 
           const leafRaw = folderPath.split("/").filter(Boolean).pop() || folderPath;
           const leafTitle = titleCaseLabel(leafRaw);
-          const isStateFolder = slugifyFolder(leafRaw) === slugifyFolder(reg.name) || slugifyFolder(leafRaw) === stateId.toLowerCase();
+          const leafSlug = slugifyFolder(leafRaw);
+          const isStateFolder = leafSlug === slugifyFolder(reg.name) || leafSlug === stateId.toLowerCase() || leafSlug === "himachal";
           const label = isStateFolder ? reg.name : `${leafTitle} · ${reg.name}`;
 
           if (!grouped.has(stateId)) grouped.set(stateId, []);
