@@ -24,13 +24,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Pillow (if missing)
+      - name: Install media tools (Pillow; ffmpeg only if videos exist)
         run: |
           if ! python3 -c "import PIL" 2>/dev/null; then
             python3 -m pip install --quiet --break-system-packages pillow
           fi
+          if find photos -type f \( -iname "*.mp4" -o -iname "*.mov" -o -iname "*.webm" -o -iname "*.m4v" \) 2>/dev/null | grep -q .; then
+            if ! command -v ffmpeg >/dev/null 2>&1; then
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq ffmpeg
+            fi
+          fi
 
-      - name: Stage site, optimize deployed photos (visually lossless), and generate manifest.json
+      - name: Stage site, optimize photos & videos, and generate manifest.json
         run: |
           rm -rf _site
           mkdir -p _site
@@ -43,36 +49,43 @@ jobs:
           done
           mkdir -p _site/photos
           python3 - <<'PY'
-          import json, os, re
+          import json, os, re, shutil, subprocess
           from pathlib import Path
           from PIL import Image, ImageOps
 
-          SRC_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"}
-          OPT_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+          IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"}
+          OPT_IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+          VID_EXTS = {".mp4", ".mov", ".webm", ".m4v"}
+          ALL_EXTS = IMG_EXTS | VID_EXTS
           MAX_SIDE = 1920
           WEBP_QUALITY = 85
+          VID_MAX_DIM = 1280
           photos_root = Path("_site/photos")
           folders = {}
+          has_ffmpeg = shutil.which("ffmpeg") is not None
 
-          orig_total = 0
-          final_total = 0
-          opt_count = 0
+          img_orig = 0
+          img_final = 0
+          img_opt_count = 0
+          vid_orig = 0
+          vid_final = 0
+          vid_count = 0
 
           def nat_key(s):
               return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)]
 
           def optimize_image(path: Path) -> Path:
-              global orig_total, final_total, opt_count
+              global img_orig, img_final, img_opt_count
               orig_size = path.stat().st_size
-              orig_total += orig_size
-              if path.suffix.lower() not in OPT_EXTS:
-                  final_total += orig_size
+              img_orig += orig_size
+              if path.suffix.lower() not in OPT_IMG_EXTS:
+                  img_final += orig_size
                   return path
               tmp_out = path.with_suffix(".opt.webp")
               try:
                   with Image.open(path) as im:
                       if getattr(im, "is_animated", False):
-                          final_total += orig_size
+                          img_final += orig_size
                           return path
                       im = ImageOps.exif_transpose(im)
                       icc = im.info.get("icc_profile")
@@ -93,17 +106,58 @@ jobs:
                       if dest != path:
                           path.unlink()
                       tmp_out.replace(dest)
-                      final_total += new_size
-                      opt_count += 1
+                      img_final += new_size
+                      img_opt_count += 1
                       return dest
                   else:
                       tmp_out.unlink(missing_ok=True)
-                      final_total += orig_size
+                      img_final += orig_size
                       return path
               except Exception as e:
-                  print(f"Skipped {path.name}: {e}")
+                  print(f"Skipped image {path.name}: {e}")
                   tmp_out.unlink(missing_ok=True)
-                  final_total += orig_size
+                  img_final += orig_size
+                  return path
+
+          def optimize_video(path: Path) -> Path:
+              global vid_orig, vid_final, vid_count
+              vid_count += 1
+              orig_size = path.stat().st_size
+              vid_orig += orig_size
+              if not has_ffmpeg:
+                  vid_final += orig_size
+                  return path
+              ext = path.suffix.lower()
+              must_convert = ext in {".mov", ".m4v"}
+              tmp_out = path.with_suffix(".opt.mp4")
+              try:
+                  cmd = [
+                      "ffmpeg", "-y", "-i", str(path),
+                      "-c:v", "libx264", "-preset", "fast", "-crf", "24",
+                      "-pix_fmt", "yuv420p",
+                      "-vf", f"scale='min({VID_MAX_DIM},iw)':'min({VID_MAX_DIM},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                      "-c:a", "aac", "-b:a", "128k",
+                      "-movflags", "+faststart",
+                      str(tmp_out)
+                  ]
+                  res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=240)
+                  if res.returncode == 0 and tmp_out.exists() and tmp_out.stat().st_size > 0:
+                      new_size = tmp_out.stat().st_size
+                      if must_convert or new_size < orig_size:
+                          dest = path.with_suffix(".mp4")
+                          if dest != path:
+                              path.unlink()
+                          tmp_out.replace(dest)
+                          vid_final += new_size
+                          print(f"Video {path.name} -> {dest.name}: {orig_size/1048576:.2f} -> {new_size/1048576:.2f} MiB")
+                          return dest
+                  tmp_out.unlink(missing_ok=True)
+                  vid_final += orig_size
+                  return path
+              except Exception as e:
+                  print(f"Skipped video optimization {path.name}: {e}")
+                  tmp_out.unlink(missing_ok=True)
+                  vid_final += orig_size
                   return path
 
           if photos_root.exists():
@@ -113,12 +167,16 @@ jobs:
                   if rel_dir == ".":
                       continue
                   candidates = sorted(
-                      (f for f in filenames if not f.startswith(".") and Path(f).suffix.lower() in SRC_EXTS),
+                      (f for f in filenames if not f.startswith(".") and Path(f).suffix.lower() in ALL_EXTS),
                       key=nat_key,
                   )
                   out_files = []
                   for fname in candidates:
-                      final_path = optimize_image(Path(dirpath) / fname)
+                      fp = Path(dirpath) / fname
+                      if fp.suffix.lower() in VID_EXTS:
+                          final_path = optimize_video(fp)
+                      else:
+                          final_path = optimize_image(fp)
                       out_files.append(f"photos/{rel_dir}/{final_path.name}")
                   if out_files:
                       folders[rel_dir] = out_files
@@ -127,11 +185,17 @@ jobs:
           out = photos_root / "manifest.json"
           out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          total_imgs = sum(len(v) for v in folders.values())
-          saved_mb = (orig_total - final_total) / (1024 * 1024)
-          pct = ((orig_total - final_total) / orig_total * 100) if orig_total else 0
-          print(f"Manifest: {total_imgs} photo(s) across {len(folders)} folder(s).")
-          print(f"Optimized {opt_count}/{total_imgs} image(s): {orig_total/1048576:.2f} MiB -> {final_total/1048576:.2f} MiB (saved {saved_mb:.2f} MiB / {pct:.1f}%)")
+          total_items = sum(len(v) for v in folders.values())
+          img_count = total_items - vid_count
+          print(f"Manifest: {total_items} item(s) ({img_count} photo(s), {vid_count} video(s)) across {len(folders)} folder(s).")
+          if img_orig:
+              saved = (img_orig - img_final) / 1048576
+              pct = (img_orig - img_final) / img_orig * 100
+              print(f"Images ({img_opt_count}/{img_count} optimized): {img_orig/1048576:.2f} -> {img_final/1048576:.2f} MiB (saved {saved:.2f} MiB / {pct:.1f}%)")
+          if vid_orig:
+              saved_v = (vid_orig - vid_final) / 1048576
+              pct_v = (vid_orig - vid_final) / vid_orig * 100
+              print(f"Videos ({vid_count}): {vid_orig/1048576:.2f} -> {vid_final/1048576:.2f} MiB (saved {saved_v:.2f} MiB / {pct_v:.1f}%)")
           PY
 
       - name: Setup Pages
