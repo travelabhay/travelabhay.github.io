@@ -24,7 +24,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Stage site and generate photos/manifest.json
+      - name: Install Pillow (if missing)
+        run: |
+          if ! python3 -c "import PIL" 2>/dev/null; then
+            python3 -m pip install --quiet --break-system-packages pillow
+          fi
+
+      - name: Stage site, optimize deployed photos (visually lossless), and generate manifest.json
         run: |
           rm -rf _site
           mkdir -p _site
@@ -39,13 +45,66 @@ jobs:
           python3 - <<'PY'
           import json, os, re
           from pathlib import Path
+          from PIL import Image, ImageOps
 
-          EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"}
+          SRC_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"}
+          OPT_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+          MAX_SIDE = 1920
+          WEBP_QUALITY = 85
           photos_root = Path("_site/photos")
           folders = {}
 
+          orig_total = 0
+          final_total = 0
+          opt_count = 0
+
           def nat_key(s):
-              return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\\d+)", s)]
+              return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)]
+
+          def optimize_image(path: Path) -> Path:
+              global orig_total, final_total, opt_count
+              orig_size = path.stat().st_size
+              orig_total += orig_size
+              if path.suffix.lower() not in OPT_EXTS:
+                  final_total += orig_size
+                  return path
+              tmp_out = path.with_suffix(".opt.webp")
+              try:
+                  with Image.open(path) as im:
+                      if getattr(im, "is_animated", False):
+                          final_total += orig_size
+                          return path
+                      im = ImageOps.exif_transpose(im)
+                      icc = im.info.get("icc_profile")
+                      has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+                      im = im.convert("RGBA" if has_alpha else "RGB")
+                      w, h = im.size
+                      longest = max(w, h)
+                      if longest > MAX_SIDE:
+                          scale = MAX_SIDE / longest
+                          im = im.resize((round(w * scale), round(h * scale)), Image.Resampling.LANCZOS)
+                      save_kwargs = {"format": "WEBP", "quality": WEBP_QUALITY, "method": 4}
+                      if icc:
+                          save_kwargs["icc_profile"] = icc
+                      im.save(tmp_out, **save_kwargs)
+                  new_size = tmp_out.stat().st_size
+                  if new_size < orig_size:
+                      dest = path.with_suffix(".webp")
+                      if dest != path:
+                          path.unlink()
+                      tmp_out.replace(dest)
+                      final_total += new_size
+                      opt_count += 1
+                      return dest
+                  else:
+                      tmp_out.unlink(missing_ok=True)
+                      final_total += orig_size
+                      return path
+              except Exception as e:
+                  print(f"Skipped {path.name}: {e}")
+                  tmp_out.unlink(missing_ok=True)
+                  final_total += orig_size
+                  return path
 
           if photos_root.exists():
               for dirpath, dirnames, filenames in os.walk(photos_root):
@@ -53,19 +112,26 @@ jobs:
                   rel_dir = Path(dirpath).relative_to(photos_root).as_posix()
                   if rel_dir == ".":
                       continue
-                  imgs = [
-                      f for f in filenames
-                      if not f.startswith(".") and Path(f).suffix.lower() in EXTS
-                  ]
-                  imgs.sort(key=nat_key)
-                  if imgs:
-                      folders[rel_dir] = [f"photos/{rel_dir}/{f}" for f in imgs]
+                  candidates = sorted(
+                      (f for f in filenames if not f.startswith(".") and Path(f).suffix.lower() in SRC_EXTS),
+                      key=nat_key,
+                  )
+                  out_files = []
+                  for fname in candidates:
+                      final_path = optimize_image(Path(dirpath) / fname)
+                      out_files.append(f"photos/{rel_dir}/{final_path.name}")
+                  if out_files:
+                      folders[rel_dir] = out_files
 
           manifest = {"folders": folders}
           out = photos_root / "manifest.json"
           out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          total = sum(len(v) for v in folders.values())
-          print(f"Generated manifest.json with {total} photo(s) across {len(folders)} folder(s).")
+
+          total_imgs = sum(len(v) for v in folders.values())
+          saved_mb = (orig_total - final_total) / (1024 * 1024)
+          pct = ((orig_total - final_total) / orig_total * 100) if orig_total else 0
+          print(f"Manifest: {total_imgs} photo(s) across {len(folders)} folder(s).")
+          print(f"Optimized {opt_count}/{total_imgs} image(s): {orig_total/1048576:.2f} MiB -> {final_total/1048576:.2f} MiB (saved {saved_mb:.2f} MiB / {pct:.1f}%)")
           PY
 
       - name: Setup Pages
